@@ -1,0 +1,21 @@
+# Serverul folosit DOAR de testele automate (tests/ruleaza.ps1, tests/ruleaza.sh).
+# Datele stau in memorie (tmpfs) si dispar la oprire; nu atinge containerul de lucru.
+name: estudent-db-test
+
+services:
+  db:
+    image: postgres:18
+    container_name: estudent-db-test
+    environment:
+      POSTGRES_PASSWORD: postgres
+      TZ: Europe/Bucharest
+      PSQLRC: /estudent/psqlrc
+    ports:
+      - "127.0.0.1:5445:5432"     # folosit de testele aplicatiei Node.js (capitolul 21)
+    tmpfs:
+      - /var/lib/postgresql
+    volumes:
+      - ../docker/initdb:/docker-entrypoint-initdb.d:ro
+      - ../sql:/estudent/sql:ro
+      - ../docker/psqlrc:/estudent/psqlrc:ro
+      - ..:/proiect:ro

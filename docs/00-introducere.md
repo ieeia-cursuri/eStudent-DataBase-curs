@@ -1,0 +1,345 @@
+# Cuvânt înainte
+
+> [!IMPORTANT]
+> **Obiectivele capitolului**
+>
+> - înțelegi cum este organizat cursul: capitole, etape, lecții, scripturi, soluții și teste;
+> - cunoști aplicația pe care o construim pe tot parcursul cursului, **eStudent**;
+> - instalezi de la zero uneltele de care ai nevoie: Docker Desktop, Git și un editor de text;
+> - descarci proiectul la o etapă oarecare și rulezi testele automate ale etapei.
+
+## Obiectivul etapei
+
+Etapa 0 pregătește terenul: afli ce vei învăța, cum citești lecțiile și cum folosești proiectul de pe GitHub, apoi instalezi uneltele și verifici că totul funcționează rulând testele etapei. Serverul de baze de date propriu-zis îl explorăm în [Capitolul 2](02-mediul-de-lucru.md); aici doar ne asigurăm că Docker îl poate porni.
+
+## Ce trebuie să știi dinainte
+
+> [!NOTE]
+> **Ce trebuie să știi dinainte**
+>
+> Nimic special. Ai nevoie de un calculator cu Windows 10/11, macOS sau Linux, cu cel puțin 8 GB RAM și 5 GB de spațiu liber pe disc, și de conexiune la internet pentru descărcări. Dacă nu ai mai folosit linia de comandă, nu-ți face griji: toate comenzile sunt date exact, gata de copiat.
+
+## Despre acest curs
+
+Materialul se adresează celor care învață proiectarea și interogarea bazelor de date relaționale. Este o introducere în domeniul bazelor de date, gândită ca primă componentă a dezvoltării oricărei aplicații software serioase: de la un sistem de achiziție de date care își salvează măsurătorile, până la o aplicație web folosită de sute de utilizatori în același timp.
+
+Accentul cade pe limbajul **SQL** (*Structured Query Language*, „limbaj structurat de interogare”), cu care introduci informații în baza de date, le modifici în timp și extragi rapoarte și analize. Cursul acoperă în egală măsură:
+
+- **proiectarea** bazei de date: ce tabele îți trebuie și cum se leagă între ele;
+- **limbajul SQL**: crearea tabelelor, introducerea, modificarea și interogarea datelor;
+- **programarea pe server** în **PL/pgSQL**, limbajul procedural al PostgreSQL;
+- **accesul din aplicații**: o aplicație **Node.js** scrisă în **TypeScript**, care lucrează cu baza de date prin biblioteca **Prisma**.
+
+> [!NOTE]
+> **Față de Oracle**
+>
+> Modelul de la care pornește cursul a fost scris pentru **Oracle Database 21c XE** și **Oracle SQL Developer**, cu accesul din aplicații C#/.NET. Cursul de față folosește **PostgreSQL 18**, un sistem de baze de date gratuit și open source (cod sursă deschis), foarte răspândit în aplicațiile web. Aproape tot ce înveți se aplică la fel în Oracle, SQL Server sau MySQL, pentru că SQL este un limbaj standardizat. Acolo unde PostgreSQL și Oracle diferă (tipuri de date, funcții, limbajul procedural), vei găsi o casetă ca aceasta, care explică diferența.
+
+## Metoda de lucru
+
+Pe parcursul capitolelor construim, pas cu pas, o bază de date care gestionează activitatea didactică dintr-o facultate: **studenții** înscriși, **grupele** din care fac parte, **specializările**, **disciplinele** studiate și **notele** obținute. Treci prin toate etapele unui proiect real:
+
+```text
+  proiectare        structură         date            interogări         programare         aplicație
+ (Capitolul 3) -> (Capitolele 4-5) -> (Capitolul 6) -> (Capitolele 7-15) -> (Capitolele 16-20) -> (Capitolul 21)
+  ce tabele?       CREATE TABLE,      INSERT          SELECT, JOIN,       funcții, triggere,     Node.js +
+  ce legături?     constrângeri                       GROUP BY, vederi    indecși, securitate    TypeScript + Prisma
+```
+
+Toate exemplele rulează pe **aceleași date de lucru** (Anexa B: 20 de studenți, 6 grupe, 11 discipline, 65 de note, în trei ani universitari), astfel încât fiecare rezultat afișat în curs poate fi reprodus exact pe calculatorul tău.
+
+## Cum este organizat proiectul
+
+Cursul este un proiect Git publicat pe GitHub. Fiecare capitol are o **etapă**, adică o etichetă (*tag*) `etapa-NN`, care conține proiectul exact în starea de la sfârșitul capitolului:
+
+| Etapa | Conținut |
+|---|---|
+| `etapa-00` | acest capitol: organizarea cursului, instalarea uneltelor |
+| `etapa-01` … `etapa-21` | capitolele 1–21 |
+| `etapa-22` | exercițiile recapitulative, erorile frecvente și glosarul |
+
+În fiecare etapă găsești:
+
+| Folder / fișier | Ce conține |
+|---|---|
+| `docs/NN-*.md` | **lecția** capitolului N, pe care o citești acum |
+| `sql/` | scripturile: schema bazei (`anexa_A_schema.sql`), datele de lucru (`anexa_B_date.sql`) și exemplele fiecărui capitol (`NN_*.sql`) |
+| `solutii/` | soluțiile exercițiilor, cu explicații (`NN-*.md`) și ca scripturi SQL (`solutii/sql/`) |
+| `tests/` | testele automate: verifică faptul că baza, exemplele și soluțiile funcționează |
+| `docker-compose.yml`, `docker/` | serverul PostgreSQL al cursului, gata configurat |
+| `word/` | tot cursul ca document Word, generat din lecții |
+| `app/` | aplicația Node.js din Capitolul 21 |
+| `PLAN.md` | lista etapelor și deciziile importante luate în proiect |
+
+### Cum citești o lecție
+
+Fiecare lecție urmează aceeași structură. După obiective și cerințe, fiecare noțiune nouă este prezentată în trei pași:
+
+- **Teorie** – ce este noțiunea, de ce există, un exemplu simplu și, unde ajută, o diagramă;
+- **În proiect** – cum se aplică exact în baza eStudent, cu codul și fișierul în care îl găsești;
+- **Rezultat** – ce vezi când rulezi codul, obținut prin rulare reală pe datele de lucru.
+
+Lecția se încheie cu **greșelile frecvente**, un **rezumat**, comenzile de **testare**, exerciții pentru **lucru individual**, întrebări de **verificare** (cu răspunsurile ascunse, ca să încerci întâi singur) și lista lucrurilor care **s-au schimbat** față de etapa anterioară.
+
+## Convenții folosite în text
+
+Codul SQL este prezentat în blocuri evidențiate. Sub interogări apare tabelul cu rezultatul obținut pe datele de lucru:
+
+```sql
+SELECT cod_grupa, descriere_grupa
+FROM grupe
+WHERE cod_grupa LIKE '64%';
+```
+
+**Rezultat** · 4 rânduri
+
+| cod_grupa | descriere_grupa |
+|---|---|
+| 6401 | Grupa 6401 |
+| 6402 | Grupa 6402 |
+| 6403 | Grupa 6403 |
+| 6404 | Grupa 6404 |
+
+Numele coloanelor apar cu litere mici, exact cum le întoarce PostgreSQL. O valoare lipsă (`NULL`, despre care vorbim în Capitolul 6) apare ca `[NULL]`, la fel ca în DBeaver.
+
+Casetele colorate marchează informații cu rol special:
+
+> [!NOTE]
+> Explicații suplimentare, detalii sau legături cu alte capitole (**Observație**).
+
+> [!WARNING]
+> Greșeli frecvente și operații care pot duce la pierderi de date (**Atenție**).
+
+> [!TIP]
+> Recomandări validate de practica profesională (**Bune practici**).
+
+> [!NOTE]
+> **Față de Oracle**
+>
+> Diferențele dintre PostgreSQL și Oracle, pentru cine a lucrat deja cu Oracle sau va întâlni aplicații Oracle.
+
+> [!NOTE]
+> **Versiuni mai noi**
+>
+> Facilități apărute în versiunile recente ale SGBD-urilor.
+
+Cuvintele cheie SQL sunt scrise cu majuscule (`SELECT`, `FROM`), iar numele de tabele și coloane cu litere mici (`studenti`, `nume_student`). PostgreSQL nu face diferența între majuscule și minuscule în cuvintele cheie și în numele obiectelor nescrise între ghilimele, așa că această convenție are doar rolul de a face codul mai ușor de citit.
+
+Majoritatea capitolelor se încheie cu exerciții. Soluțiile lor sunt în folderul `solutii/`, în aceeași etapă cu capitolul. Exercițiile recapitulative din etapa 22 adună noțiunile din tot cursul.
+
+## Instalarea uneltelor
+
+### Teorie
+
+Pentru curs ai nevoie de trei programe gratuite:
+
+| Program | La ce folosește | Obligatoriu? |
+|---|---|---|
+| **Docker Desktop** | rulează serverul PostgreSQL într-un **container**, fără să-l instalezi în Windows | da |
+| **Git** | descarcă proiectul și te mută între etape | recomandat |
+| **Visual Studio Code** (sau alt editor) | deschizi lecțiile și scripturile `.sql` | recomandat |
+| **Node.js 24 LTS** | doar pentru Capitolul 21 (aplicația TypeScript) | mai târziu |
+| **pandoc** | doar dacă vrei să regenerezi documentul Word | opțional |
+
+Unealta grafică pentru baza de date, **DBeaver**, o instalăm în Capitolul 2.
+
+Un **container** este un program împachetat împreună cu tot ce îi trebuie ca să ruleze (biblioteci, configurări), izolat de restul sistemului. Gândește-te la el ca la un calculator mic, virtual, care pornește în câteva secunde. Avantajele pentru curs:
+
+- nu instalezi PostgreSQL în Windows și nu lași în urmă servicii care pornesc la fiecare repornire a calculatorului;
+- toți studenții au **exact aceeași** versiune și configurare a serverului, deci aceleași rezultate;
+- dacă strici ceva, ștergi containerul și pornești altul curat, în câteva secunde.
+
+```text
+   calculatorul tău (Windows / macOS / Linux)
+  +--------------------------------------------------------------+
+  |  Docker Desktop                                              |
+  |   +----------------------------+                             |
+  |   | container estudent-db-curs |   portul 5444 al            |
+  |   |   PostgreSQL 18            | <------------------------- DBeaver, psql,
+  |   |   baza de date "estudent"  |   calculatorului            aplicația Node.js
+  |   +----------------------------+                             |
+  |        datele stau într-un volum Docker (estudent-db-curs-date) |
+  +--------------------------------------------------------------+
+```
+
+### În proiect
+
+**1. Docker Desktop.** Descarcă-l de la [docker.com/products/docker-desktop](https://www.docker.com/products/docker-desktop/) și instalează-l cu opțiunile implicite. Pe Windows, instalarea activează **WSL 2** (*Windows Subsystem for Linux*, componenta Windows care rulează programe Linux); dacă îți cere, repornește calculatorul. La final pornește Docker Desktop și așteaptă până când în colțul din stânga jos apare *Engine running*.
+
+**2. Git.** Descarcă-l de la [git-scm.com/downloads](https://git-scm.com/downloads) și instalează-l cu opțiunile implicite. Pe Windows primești și **Git Bash**, un terminal în stilul Linux.
+
+**3. Visual Studio Code.** Descarcă-l de la [code.visualstudio.com](https://code.visualstudio.com/). Este suficient pentru a citi lecțiile (deschide un fișier `.md` și apasă `Ctrl+Shift+V` pentru previzualizare) și pentru a edita scripturile SQL.
+
+Verifică instalarea într-un terminal (PowerShell pe Windows, Terminal pe macOS/Linux):
+
+```powershell
+docker --version
+docker compose version
+git --version
+docker run --rm hello-world
+```
+
+**4. Proiectul cursului.** Descarcă-l și treci la etapa dorită:
+
+```powershell
+git clone https://github.com/ieeia-cursuri/eStudent-DataBase-curs
+cd eStudent-DataBase-curs
+git switch --detach etapa-00          # proiectul la sfârșitul etapei 0
+```
+
+Fără Git: pagina *Releases* a proiectului → etapa dorită → *Source code (zip)* și documentul Word.
+
+### Rezultat
+
+Pe calculatorul pe care a fost pregătit cursul, comenzile de verificare afișează (versiunile tale pot fi mai noi):
+
+```text
+Docker version 29.10.1, build c48360f
+Docker Compose version v5.8.1
+git version 2.51.1.windows.1
+Hello from Docker!
+This message shows that your installation appears to be working correctly.
+```
+
+> [!WARNING]
+> Dacă `docker --version` merge, dar `docker run hello-world` afișează *error during connect* sau *Cannot connect to the Docker daemon*, Docker Desktop nu este pornit. Pornește-l și așteaptă *Engine running*.
+
+## Cum folosești etapele
+
+### Teorie
+
+Git păstrează istoria completă a proiectului. Un **tag** este un nume pus pe un moment din această istorie, de exemplu `etapa-07` = proiectul la sfârșitul Capitolului 7. Te poți muta oricând la un tag, poți vedea ce s-a schimbat între două tag-uri și poți porni de la un tag ca să lucrezi singur.
+
+### În proiect
+
+```powershell
+git tag                                  # lista etapelor publicate
+git switch --detach etapa-06             # proiectul la sfârșitul Capitolului 6
+git diff --stat etapa-06 etapa-07        # ce fișiere a adăugat Capitolul 7
+git switch -c incercarea-mea etapa-06    # o ramură proprie, pornind de la etapa 6
+```
+
+Vrei să rezolvi singur capitolul următor și apoi să compari cu soluția? Pornește de la `etapa-06` pe ramura ta, scrie interogările, apoi rulează testele etapei următoare și compară cu `git diff etapa-07`.
+
+### Rezultat
+
+`git switch --detach etapa-06` afișează un mesaj despre starea *detached HEAD*: înseamnă doar că te uiți la o etapă fixă, nu lucrezi pe o ramură. Dacă vrei să faci modificări proprii, creează o ramură (`git switch -c ...`).
+
+## Testele automate
+
+### Teorie
+
+Fiecare etapă are **teste automate**: scripturi care pornesc un server PostgreSQL separat, construiesc baza de date din scripturile proiectului, rulează exemplele și soluțiile și verifică rezultatele. Ele îți spun, în câteva secunde, dacă tot ce conține etapa funcționează pe calculatorul tău. Testele folosesc un container separat (`estudent-db-test`), cu datele ținute în memorie, deci nu ating niciodată baza ta de lucru.
+
+### În proiect
+
+Cu Docker Desktop pornit, din folderul proiectului:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File tests/ruleaza.ps1
+```
+
+Pe Linux, macOS sau în Git Bash:
+
+```bash
+bash tests/ruleaza.sh
+```
+
+La prima rulare se descarcă imaginea `postgres:18` (aproximativ 450 MB comprimat), deci durează câteva minute; apoi testele durează câteva secunde.
+
+### Rezultat
+
+```text
+Pornesc serverul de test (estudent-db-test)...
+Serverul este pornit; initializarea din docker/initdb s-a incheiat fara erori.
+  tests/_verifica.sql                                     ok
+Testele:
+  tests/00_server.sql                                     8 verificari
+
+TOATE TESTELE AU TRECUT: 2 fisiere rulate, 8 verificari.
+```
+
+Testul etapei 0 (`tests/00_server.sql`) verifică faptul că serverul este PostgreSQL 18, că există baza de date `estudent` cu utilizatorul `stud`, că ordonarea textelor respectă regulile limbii române și că fusul orar este cel al României.
+
+## Documentul Word
+
+Lecțiile sunt sursa cursului; documentul Word se **generează** din ele și nu se editează de mână. Dacă ai instalat [pandoc](https://pandoc.org/installing.html):
+
+```powershell
+powershell -ExecutionPolicy Bypass -File scripts/genereaza-word.ps1
+```
+
+Rezultatul este `word/eStudent-DataBase-curs.docx`, cu stilurile modelului din `model/`, și conține capitolele etapelor 0..N.
+
+## Greșeli frecvente
+
+| Greșeala | Ce se întâmplă | Cum o corectezi |
+|---|---|---|
+| Rulezi testele fără Docker Desktop pornit | `ESUAT: Nu pot porni containerul de test` | pornește Docker Desktop, așteaptă *Engine running* |
+| Rulezi comenzile din alt folder | `cannot find ... tests/ruleaza.ps1` | intră întâi în folderul proiectului (`cd eStudent-DataBase-curs`) |
+| PowerShell refuză scriptul (*running scripts is disabled*) | scriptul nu pornește | folosește exact comanda dată: `powershell -ExecutionPolicy Bypass -File ...` |
+| Modifici fișierele direct pe un tag | Git nu te lasă să schimbi etapa | creează întâi o ramură: `git switch -c incercarea-mea etapa-NN` |
+
+## Rezumat
+
+> [!NOTE]
+> **Rezumat**
+>
+> - Cursul construiește pas cu pas baza de date **eStudent** (studenți, grupe, specializări, discipline, note) în **PostgreSQL 18**.
+> - Fiecare capitol are o etapă `etapa-NN`: lecția, scripturile, soluțiile și testele, exact la sfârșitul capitolului.
+> - Serverul rulează într-un container Docker; ai nevoie doar de Docker Desktop, Git și un editor.
+> - Testele (`tests/ruleaza.ps1` sau `tests/ruleaza.sh`) verifică în câteva secunde că etapa funcționează.
+
+## Testează
+
+```powershell
+powershell -ExecutionPolicy Bypass -File tests/ruleaza.ps1
+```
+
+Testele etapei 0 verifică serverul de test: versiunea PostgreSQL, baza `estudent`, utilizatorul `stud` (care nu este administrator), ordonarea românească și fusul orar.
+
+## Lucrează singur
+
+1. Instalează Docker Desktop și Git și rulează comenzile de verificare din secțiunea *Instalarea uneltelor*.
+2. Clonează proiectul, treci la `etapa-00` și rulează testele. Notează câte verificări au trecut.
+3. Cu `git tag`, vezi ce etape sunt publicate. Treci la ultima și rulează din nou testele: câte fișiere și câte verificări sunt acum?
+4. Deschide `docs/00-introducere.md` în VS Code și previzualizează-l cu `Ctrl+Shift+V`.
+
+Exercițiile acestui capitol nu au soluții separate: rezultatul lor este chiar mediul de lucru funcțional.
+
+## Verificați-vă înțelegerea
+
+> [!NOTE]
+> **Verificați-vă înțelegerea**
+>
+> 1. Ce conține un tag `etapa-NN`?
+> 2. De ce rulăm serverul PostgreSQL într-un container, și nu instalat direct în Windows?
+> 3. Testele automate modifică baza ta de lucru?
+> 4. Care este sursa cursului: lecțiile Markdown sau documentul Word?
+> 5. Ce comandă îți arată fișierele schimbate între etapele 6 și 7?
+
+<details>
+<summary>Răspunsuri</summary>
+
+**1.** Proiectul exact în starea de la sfârșitul capitolului N: lecția, scripturile SQL, soluțiile, testele și documentul Word.
+
+**2.** Nu lași servicii instalate în sistem, toată lumea are aceeași versiune și configurare (deci aceleași rezultate), iar un container stricat se înlocuiește în câteva secunde.
+
+**3.** Nu. Testele pornesc un container separat (`estudent-db-test`), cu datele în memorie, și îl șterg la final.
+
+**4.** Lecțiile Markdown din `docs/`. Documentul Word se generează din ele cu `scripts/genereaza-word.ps1`.
+
+**5.** `git diff --stat etapa-06 etapa-07`.
+
+</details>
+
+## Ce s-a schimbat
+
+Etapa 0 este prima etapă. Ea creează:
+
+- organizarea proiectului (`README.md`, `PLAN.md`, `CLAUDE.md`);
+- serverul cursului: `docker-compose.yml` și `docker/` (contul `stud` și baza `estudent` se creează automat la prima pornire);
+- testele: `tests/ruleaza.ps1`, `tests/ruleaza.sh`, `tests/_verifica.sql`, `tests/00_server.sql`;
+- generatorul documentului Word: `scripts/genereaza-word.ps1`, `scripts/word.lua`, `scripts/stiluri-extra.xml`;
+- `scripts/rezultat.mjs`, cu care s-au obținut tabelele de rezultate din lecții;
+- copia modelului, `model/eStudent-DataBase-curs.docx`, și această lecție.

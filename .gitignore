@@ -1,0 +1,9 @@
+# fisierul de blocare creat de Word cand documentul este deschis
+~$*
+# originalul primit de la titular; copia de lucru este in model/
+/eStudent-DataBase-curs.docx
+# dependentele si fisierele generate ale aplicatiei Node.js (capitolul 21)
+node_modules/
+app/generated/
+app/.env
+*.log

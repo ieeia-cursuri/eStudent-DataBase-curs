@@ -1,0 +1,5 @@
+-- setarile psql din containerele cursului (variabila PSQLRC)
+\set QUIET on
+-- valorile NULL apar ca [NULL], la fel ca in DBeaver
+\pset null '[NULL]'
+\set QUIET off

@@ -1,0 +1,34 @@
+# =====================================================================
+# Serverul PostgreSQL al cursului eStudent (capitolul 2).
+#   pornire:          docker compose up -d
+#   psql:             docker exec -it estudent-db-curs psql -U stud -d estudent
+#   oprire:           docker compose stop      (datele raman in volum)
+#   stergere totala:  docker compose down -v   (ATENTIE: se pierd datele)
+# Portul 5444 al calculatorului este legat de portul 5432 al serverului,
+# ca sa nu intre in conflict cu un PostgreSQL instalat local (5432).
+# =====================================================================
+name: estudent-db-curs
+
+services:
+  db:
+    image: postgres:18
+    container_name: estudent-db-curs
+    environment:
+      POSTGRES_PASSWORD: postgres      # parola administratorului (doar pentru laborator)
+      TZ: Europe/Bucharest
+      PSQLRC: /estudent/psqlrc
+    ports:
+      - "5444:5432"
+    volumes:
+      - estudent-db-curs-date:/var/lib/postgresql
+      - ./docker/initdb:/docker-entrypoint-initdb.d:ro
+      - ./sql:/estudent/sql:ro
+      - ./docker/psqlrc:/estudent/psqlrc:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U stud -d estudent"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+volumes:
+  estudent-db-curs-date:

@@ -40,6 +40,7 @@ Toate cursurile: [github.com/ieeia-cursuri](https://github.com/ieeia-cursuri)
 | `etapa-19` | Capitolul 19. Date JSON și facilități moderne | [19-json](docs/19-json.md) | [soluții](solutii/19-json.md) |
 | `etapa-20` | Capitolul 20. Salvarea, restaurarea și transferul datelor | [20-salvare-restaurare](docs/20-salvare-restaurare.md) | [soluții](solutii/20-salvare-restaurare.md) |
 | `etapa-21` | Capitolul 21. Accesul la baza de date din Node.js: TypeScript și Prisma | [21-nodejs-prisma](docs/21-nodejs-prisma.md) | [soluții](solutii/21-nodejs-prisma.md) |
+| `etapa-22` | Anexe. Exerciții recapitulative, erori frecvente și glosar | [22-recapitulare](docs/22-recapitulare.md) | [soluții](solutii/22-recapitulare.md) |
 
 ## Ce trebuie instalat
 

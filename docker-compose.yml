@@ -13,6 +13,7 @@ services:
   db:
     image: postgres:18
     container_name: estudent-db-curs
+    init: true                         # un proces init (tini) preia procesele orfane din container
     environment:
       POSTGRES_PASSWORD: postgres      # parola administratorului (doar pentru laborator)
       TZ: Europe/Bucharest

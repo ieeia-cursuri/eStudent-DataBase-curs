@@ -20,6 +20,7 @@ Toate cursurile: [github.com/ieeia-cursuri](https://github.com/ieeia-cursuri)
 |----|----|----|----|
 | `etapa-00` | Cuvânt înainte. Cuvânt înainte și instalarea uneltelor | [00-introducere](docs/00-introducere.md) | – |
 | `etapa-01` | Capitolul 1. Introducere în bazele de date | [01-introducere-baze-de-date](docs/01-introducere-baze-de-date.md) | [soluții](solutii/01-introducere-baze-de-date.md) |
+| `etapa-02` | Capitolul 2. Mediul de lucru: PostgreSQL 18, psql și DBeaver | [02-mediul-de-lucru](docs/02-mediul-de-lucru.md) | [soluții](solutii/02-mediul-de-lucru.md) |
 
 ## Ce trebuie instalat
 

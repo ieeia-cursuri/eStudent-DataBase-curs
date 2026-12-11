@@ -6,6 +6,7 @@ services:
   db:
     image: postgres:18
     container_name: estudent-db-test
+    init: true                         # un proces init (tini) preia procesele orfane din container
     environment:
       POSTGRES_PASSWORD: postgres
       TZ: Europe/Bucharest

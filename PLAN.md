@@ -17,7 +17,7 @@ Etapa `etapa-NN` corespunde Capitolului N. `etapa-00` este Cuvântul înainte + 
 - [x] `etapa-08` – Interogări pe mai multe tabele
 - [x] `etapa-09` – Funcții SQL cu un singur rând
 - [x] `etapa-10` – Funcții de grup și agregarea datelor
-- [ ] `etapa-11` – Subinterogări
+- [x] `etapa-11` – Subinterogări
 - [ ] `etapa-12` – Funcții analitice
 - [ ] `etapa-13` – Vederi
 - [ ] `etapa-14` – Manipularea datelor
@@ -75,3 +75,5 @@ Diferențele față de model, pe capitole: adaptările la PostgreSQL, greșelile
 **Capitolul 9.** `INSTR` → `strpos`/`position`; `SUBSTR(s, -n)` nu numără de la sfârșit (→ `right(s, n)`); `REGEXP_*` (din PostgreSQL 15) și operatorul `~`; `round(double precision, n)` nu există (→ `::numeric`). `SYSDATE` → `CURRENT_DATE`/`now()`; `ADD_MONTHS` → `+ interval`; `MONTHS_BETWEEN` → `age()` + `EXTRACT`; `LAST_DAY`/`NEXT_DAY` → `date_trunc` și aritmetică cu `ISODOW`. Lecția a fost rulată pe 10.12.2026 (modelul pe 10.11.2026), de aceea rezultatele dependente de dată diferă de model (studenții născuți în luna curentă, zilele până la examen). `NLS_DATE_LANGUAGE` nu există, iar imaginea `postgres:18` nu are locale `ro_RO`: numele românești ale lunilor și zilelor se iau dintr-un tablou. `FM` se aplică doar elementului următor; `RR` nu există; `TO_NUMBER` cere format; nu există conversie implicită text–număr. `NVL` → `coalesce`, `NVL2`/`DECODE` → `CASE` (`decode` este altă funcție în PostgreSQL); `''` nu este `NULL`.
 
 **Capitolul 10.** `round(x, 2)` afișează zerourile (`8.80`, `7.00`). `sum`/`count` sunt `bigint`, deci `sum/count` este împărțire întreagă: s-a adăugat `::numeric`. `AVG(NVL(...))` → `avg(coalesce(...))`; erorile ORA-00934/00937/00979 sunt înlocuite cu mesajele PostgreSQL; PostgreSQL permite gruparea după cheia primară (dependență funcțională). `LISTAGG ... WITHIN GROUP` → `string_agg(..., ', ' ORDER BY ...)`; `GROUPING_ID` → `GROUPING` cu mai multe argumente; exemple `CUBE` și `GROUPING SETS`. Secțiune nouă **10.7 FILTER** (inclusiv tabel pivot). Toate valorile numerice coincid cu modelul.
+
+**Capitolul 11.** ORA-01427 → `more than one row returned by a subquery used as an expression`. Capcana `NOT IN` + `NULL` este arătată pe date reale (0 linii cu `NOT IN`, 2 cu `NOT EXISTS`). Aliasul subinterogării din `FROM` este opțional din PostgreSQL 16 (Versiuni mai noi). Secțiune nouă 11.4.1 `WITH RECURSIVE` (+ `generate_series`), cu `CONNECT BY` în Față de Oracle. `ORDER BY` adăugat la interogarea „studenți care au repetat un an” (același rezultat).

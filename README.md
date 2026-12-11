@@ -29,6 +29,7 @@ Toate cursurile: [github.com/ieeia-cursuri](https://github.com/ieeia-cursuri)
 | `etapa-08` | Capitolul 8. Interogări pe mai multe tabele | [08-jonctiuni](docs/08-jonctiuni.md) | [soluții](solutii/08-jonctiuni.md) |
 | `etapa-09` | Capitolul 9. Funcții SQL cu un singur rând | [09-functii-un-rand](docs/09-functii-un-rand.md) | [soluții](solutii/09-functii-un-rand.md) |
 | `etapa-10` | Capitolul 10. Funcții de grup și agregarea datelor | [10-grupare](docs/10-grupare.md) | [soluții](solutii/10-grupare.md) |
+| `etapa-11` | Capitolul 11. Subinterogări | [11-subinterogari](docs/11-subinterogari.md) | [soluții](solutii/11-subinterogari.md) |
 
 ## Ce trebuie instalat
 

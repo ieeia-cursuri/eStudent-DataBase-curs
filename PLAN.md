@@ -7,7 +7,7 @@ Etapa `etapa-NN` corespunde Capitolului N. `etapa-00` este Cuvântul înainte + 
 ## Etapele
 
 - [x] `etapa-00` – Cuvânt înainte: metoda de lucru, convențiile, instalarea uneltelor de la zero
-- [ ] `etapa-01` – Introducere în bazele de date
+- [x] `etapa-01` – Introducere în bazele de date
 - [ ] `etapa-02` – Mediul de lucru: PostgreSQL 18, psql și DBeaver
 - [ ] `etapa-03` – Proiectarea bazei de date
 - [ ] `etapa-04` – Crearea structurii bazei de date (`sql/anexa_A_schema.sql`)
@@ -53,3 +53,7 @@ Etapa `etapa-NN` corespunde Capitolului N. `etapa-00` este Cuvântul înainte + 
 16. **Modelul:** originalul primit (`eStudent-DataBase-curs.docx`, în rădăcina folderului) rămâne neatins și este ignorat de git; copia folosită ca șablon este `model/eStudent-DataBase-curs.docx`. Imaginile modelului care nu depind de Oracle (diagramele din Capitolul 3, formula mediei ponderate) sunt refolosite în `docs/img/`; diagramele noi sunt desenate ASCII.
 
 ## Corecturi și completări față de model
+
+Diferențele față de model, pe capitole: adaptările la PostgreSQL, greșelile din model corectate și completările. Detaliile sunt în lecții, în casetele **Față de Oracle**.
+
+**Capitolul 1.** Oracle 21c XE este înlocuit cu PostgreSQL 18 (paragraful „De ce PostgreSQL” și caseta Față de Oracle: limitele XE, DDL tranzacțional). Comanda Oracle `RENAME` devine `ALTER TABLE ... RENAME TO`; la comenzile TCL se adaugă `BEGIN` și autocommit-ul. Observația „un SGBD, mai multe baze” este adaptată la serverul cursului (`estudent`, `postgres`, `template0`, `template1`). Completări: foaie de calcul față de tabelă, diagrame ASCII (fișiere față de bază de date, tabela adnotată), ACID cu exemple eStudent, câte un exemplu rulabil pentru DDL, DML, DQL, TCL, DCL.

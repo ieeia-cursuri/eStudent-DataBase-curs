@@ -38,6 +38,7 @@ Toate cursurile: [github.com/ieeia-cursuri](https://github.com/ieeia-cursuri)
 | `etapa-17` | Capitolul 17. Indecși și performanță | [17-indecsi-performanta](docs/17-indecsi-performanta.md) | [soluții](solutii/17-indecsi-performanta.md) |
 | `etapa-18` | Capitolul 18. Securitatea bazei de date | [18-securitate](docs/18-securitate.md) | [soluții](solutii/18-securitate.md) |
 | `etapa-19` | Capitolul 19. Date JSON și facilități moderne | [19-json](docs/19-json.md) | [soluții](solutii/19-json.md) |
+| `etapa-20` | Capitolul 20. Salvarea, restaurarea și transferul datelor | [20-salvare-restaurare](docs/20-salvare-restaurare.md) | [soluții](solutii/20-salvare-restaurare.md) |
 
 ## Ce trebuie instalat
 

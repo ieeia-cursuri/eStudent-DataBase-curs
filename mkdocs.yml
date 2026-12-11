@@ -7,7 +7,7 @@ site_url: https://ieeia-cursuri.github.io/eStudent-DataBase-curs/
 repo_url: https://github.com/ieeia-cursuri/eStudent-DataBase-curs
 repo_name: eStudent-DataBase-curs
 edit_uri: ""
-copyright: Cursuri IEEIA – <a href="https://github.com/ieeia-cursuri">github.com/ieeia-cursuri</a>
+copyright: <a href="https://ieeia-cursuri.github.io/">Cursuri IEEIA – toate cursurile</a> · <a href="https://github.com/ieeia-cursuri">github.com/ieeia-cursuri</a>
 
 docs_dir: docs
 site_dir: _site

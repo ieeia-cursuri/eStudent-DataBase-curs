@@ -3,7 +3,7 @@
 Citește întâi `../CLAUDE.md` (regulile comune) și `PLAN.md` (etapele și deciziile).
 
 ## Proiectul
-- Repo: `ieeia-cursuri/eStudent-DataBase-curs` (public, încă nepublicat: vezi PLAN.md). Folder local: `D:\ieeia-cursuri\eStudent-DataBase-curs`.
+- Repo: `ieeia-cursuri/eStudent-DataBase-curs` (public). Folder local: `D:\ieeia-cursuri\eStudent-DataBase-curs`.
 - **Suport de curs** (nu îndrumar de laborator): „Baze de date și limbajul SQL – note de curs și aplicații practice”. Conținutul vine din modelul `model/eStudent-DataBase-curs.docx` (Cuvânt înainte + 21 de capitole + anexele A–F), scris pentru Oracle; cursul îl adaptează la **PostgreSQL 18**. Ultimul capitol (21) tratează accesul din **Node.js cu TypeScript și Prisma**, nu din C#/.NET.
 - Public: studenți de nivel mediu, relativ noi în programare → mai multe explicații decât în îndrumarele de laborator: de ce, exemple simple, diagrame, greșeli frecvente, întrebări de verificare cu răspunsuri.
 - Etapa `etapa-NN` = Capitolul N. `etapa-00` = Cuvânt înainte + instalarea uneltelor de la zero. `etapa-22` = Exerciții recapitulative (anexele C și D.1) + erorile frecvente și glosarul (anexele E, F).
@@ -77,5 +77,5 @@ Titlul poate avea subtitlu: `**Atenție: Unde creăm utilizatorii?**`.
 
 ## Commit și tag
 - Mesajul: `Etapa N: <titlu>` + linie goală + `Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>`. Tag adnotat `etapa-NN`.
-- Nu se face push, nu se creează repo-ul pe GitHub și nu se modifică `_catalog` până la confirmarea titularului (PLAN.md).
+- Publicarea urmează fluxul din `../CLAUDE.md` (push cu tag-uri, release cu Word-ul etapei, catalogul).
 - Fără emailul sau căile personale ale titularului (ex. `C:\Users\...`) în conținutul public.

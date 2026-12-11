@@ -14,7 +14,7 @@ Etapa `etapa-NN` corespunde Capitolului N. `etapa-00` este Cuvântul înainte + 
 - [x] `etapa-05` – Constrângeri de integritate
 - [x] `etapa-06` – Introducerea datelor (`sql/anexa_B_date.sql`)
 - [x] `etapa-07` – Interogarea datelor: comanda SELECT
-- [ ] `etapa-08` – Interogări pe mai multe tabele
+- [x] `etapa-08` – Interogări pe mai multe tabele
 - [ ] `etapa-09` – Funcții SQL cu un singur rând
 - [ ] `etapa-10` – Funcții de grup și agregarea datelor
 - [ ] `etapa-11` – Subinterogări
@@ -69,3 +69,5 @@ Diferențele față de model, pe capitole: adaptările la PostgreSQL, greșelile
 **Capitolul 6.** Anexa B are 149 de `INSERT`-uri, într-o singură tranzacție; a doua rulare eșuează la o constrângere `UNIQUE` (explicat), iar reîncărcarea se face cu `TRUNCATE ... RESTART IDENTITY` (arătat și anulat). S-a adăugat `INSERT ... RETURNING`. Studentul „încă nerepartizat” din 6.3 este *Condurache George* (cheia 6). Valorile identity consumate de inserările eșuate sau anulate nu revin; scripturile resetează secvențele cu `setval`. **Observație:** un comentariu din Anexa B spune „Hogaș se transferă”, dar *Hogaș* nu are înscriere în 2024-2025.
 
 **Capitolul 7.** Ordonarea cu collation ICU `ro-RO` pune *Bălan* înaintea lui *Burlacu* (în model, cu ordinea binară Oracle, invers); `NLSSORT(..., 'NLS_SORT = ROMANIAN')` devine ordonarea implicită, iar ordinea binară se arată cu `COLLATE "C"`. `3 / 2` dă 1 (împărțire întreagă). `DUAL` dispare (`SELECT` fără `FROM`). `'Ana' || NULL` este `NULL` (în Oracle `'Ana'`): `concat()`, `concat_ws()`. Numele coloanelor apar cu litere mici. Avertismentul despre `BETWEEN` cu ore se aplică doar la `timestamp`. `LIKE ... ESCAPE` (implicit `\`), `ILIKE`, `DISTINCT ON`, `LIMIT/OFFSET` adăugate. `DISTINCT` nu sortează: s-a adăugat `ORDER BY`. **Corectură:** exemplul `FETCH FIRST 3` din 7.9 avea o egalitate; s-a adăugat `pk_student_grupa` în `ORDER BY`. `ROWNUM` în caseta Față de Oracle, cu eroarea reală.
+
+**Capitolul 8.** **Corecturi:** caseta „sintaxa clasică” din 8.1.2 își pierduse codul în model și a fost rescrisă (sintaxa cu virgulă rămâne validă în PostgreSQL; operatorul `(+)` apare în Față de Oracle, cu eroarea reală); la 8.2.2 (`FULL JOIN`) modelul spune că apar în ambii ani studenții 7 și 8, dar apare și studentul 15 (*Moisă*). `MINUS` devine `EXCEPT`. Database link-ul Oracle devine `postgres_fdw` (`sql/08_jonctiuni_admin.sql`, rulat ca `postgres`): serverul `link_laborator`, user mapping pentru `stud` cu `password_required 'false'` (pg_hba din container folosește `trust` local), tabela străină `laborator.studenti`; `stud` nu primește `USAGE` pe server, ca să nu-și poată schimba mapping-ul spre `postgres`. `dblink` este menționat.

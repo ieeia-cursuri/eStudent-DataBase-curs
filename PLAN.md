@@ -16,7 +16,7 @@ Etapa `etapa-NN` corespunde Capitolului N. `etapa-00` este Cuvântul înainte + 
 - [x] `etapa-07` – Interogarea datelor: comanda SELECT
 - [x] `etapa-08` – Interogări pe mai multe tabele
 - [x] `etapa-09` – Funcții SQL cu un singur rând
-- [ ] `etapa-10` – Funcții de grup și agregarea datelor
+- [x] `etapa-10` – Funcții de grup și agregarea datelor
 - [ ] `etapa-11` – Subinterogări
 - [ ] `etapa-12` – Funcții analitice
 - [ ] `etapa-13` – Vederi
@@ -73,3 +73,5 @@ Diferențele față de model, pe capitole: adaptările la PostgreSQL, greșelile
 **Capitolul 8.** **Corecturi:** caseta „sintaxa clasică” din 8.1.2 își pierduse codul în model și a fost rescrisă (sintaxa cu virgulă rămâne validă în PostgreSQL; operatorul `(+)` apare în Față de Oracle, cu eroarea reală); la 8.2.2 (`FULL JOIN`) modelul spune că apar în ambii ani studenții 7 și 8, dar apare și studentul 15 (*Moisă*). `MINUS` devine `EXCEPT`. Database link-ul Oracle devine `postgres_fdw` (`sql/08_jonctiuni_admin.sql`, rulat ca `postgres`): serverul `link_laborator`, user mapping pentru `stud` cu `password_required 'false'` (pg_hba din container folosește `trust` local), tabela străină `laborator.studenti`; `stud` nu primește `USAGE` pe server, ca să nu-și poată schimba mapping-ul spre `postgres`. `dblink` este menționat.
 
 **Capitolul 9.** `INSTR` → `strpos`/`position`; `SUBSTR(s, -n)` nu numără de la sfârșit (→ `right(s, n)`); `REGEXP_*` (din PostgreSQL 15) și operatorul `~`; `round(double precision, n)` nu există (→ `::numeric`). `SYSDATE` → `CURRENT_DATE`/`now()`; `ADD_MONTHS` → `+ interval`; `MONTHS_BETWEEN` → `age()` + `EXTRACT`; `LAST_DAY`/`NEXT_DAY` → `date_trunc` și aritmetică cu `ISODOW`. Lecția a fost rulată pe 10.12.2026 (modelul pe 10.11.2026), de aceea rezultatele dependente de dată diferă de model (studenții născuți în luna curentă, zilele până la examen). `NLS_DATE_LANGUAGE` nu există, iar imaginea `postgres:18` nu are locale `ro_RO`: numele românești ale lunilor și zilelor se iau dintr-un tablou. `FM` se aplică doar elementului următor; `RR` nu există; `TO_NUMBER` cere format; nu există conversie implicită text–număr. `NVL` → `coalesce`, `NVL2`/`DECODE` → `CASE` (`decode` este altă funcție în PostgreSQL); `''` nu este `NULL`.
+
+**Capitolul 10.** `round(x, 2)` afișează zerourile (`8.80`, `7.00`). `sum`/`count` sunt `bigint`, deci `sum/count` este împărțire întreagă: s-a adăugat `::numeric`. `AVG(NVL(...))` → `avg(coalesce(...))`; erorile ORA-00934/00937/00979 sunt înlocuite cu mesajele PostgreSQL; PostgreSQL permite gruparea după cheia primară (dependență funcțională). `LISTAGG ... WITHIN GROUP` → `string_agg(..., ', ' ORDER BY ...)`; `GROUPING_ID` → `GROUPING` cu mai multe argumente; exemple `CUBE` și `GROUPING SETS`. Secțiune nouă **10.7 FILTER** (inclusiv tabel pivot). Toate valorile numerice coincid cu modelul.

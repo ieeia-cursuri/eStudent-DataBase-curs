@@ -18,7 +18,7 @@ Etapa `etapa-NN` corespunde Capitolului N. `etapa-00` este Cuvântul înainte + 
 - [x] `etapa-09` – Funcții SQL cu un singur rând
 - [x] `etapa-10` – Funcții de grup și agregarea datelor
 - [x] `etapa-11` – Subinterogări
-- [ ] `etapa-12` – Funcții analitice
+- [x] `etapa-12` – Funcții analitice
 - [ ] `etapa-13` – Vederi
 - [ ] `etapa-14` – Manipularea datelor
 - [ ] `etapa-15` – Tranzacții și acces concurent
@@ -77,3 +77,5 @@ Diferențele față de model, pe capitole: adaptările la PostgreSQL, greșelile
 **Capitolul 10.** `round(x, 2)` afișează zerourile (`8.80`, `7.00`). `sum`/`count` sunt `bigint`, deci `sum/count` este împărțire întreagă: s-a adăugat `::numeric`. `AVG(NVL(...))` → `avg(coalesce(...))`; erorile ORA-00934/00937/00979 sunt înlocuite cu mesajele PostgreSQL; PostgreSQL permite gruparea după cheia primară (dependență funcțională). `LISTAGG ... WITHIN GROUP` → `string_agg(..., ', ' ORDER BY ...)`; `GROUPING_ID` → `GROUPING` cu mai multe argumente; exemple `CUBE` și `GROUPING SETS`. Secțiune nouă **10.7 FILTER** (inclusiv tabel pivot). Toate valorile numerice coincid cu modelul.
 
 **Capitolul 11.** ORA-01427 → `more than one row returned by a subquery used as an expression`. Capcana `NOT IN` + `NULL` este arătată pe date reale (0 linii cu `NOT IN`, 2 cu `NOT EXISTS`). Aliasul subinterogării din `FROM` este opțional din PostgreSQL 16 (Versiuni mai noi). Secțiune nouă 11.4.1 `WITH RECURSIVE` (+ `generate_series`), cu `CONNECT BY` în Față de Oracle. `ORDER BY` adăugat la interogarea „studenți care au repetat un an” (același rezultat).
+
+**Capitolul 12.** `RATIO_TO_REPORT` nu există: `x * 100.0 / sum(x) OVER (...)`. Tabela `masuratori` (media mobilă) devine un `WITH ... VALUES`. S-au adăugat aliasul `AS t` în 12.2.2 și coloana `row_number` la clasamentul din 12.2. Completări: eroarea `window functions are not allowed in WHERE`, `ROWS` față de `RANGE` la egalități, `LEAD`/`LAG` cu valoare implicită, `NTILE`, `PERCENT_RANK`, `CUME_DIST`, capcana `LAST_VALUE`, clauzele `WINDOW` și `FILTER`.

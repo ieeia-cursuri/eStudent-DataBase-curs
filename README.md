@@ -30,6 +30,7 @@ Toate cursurile: [github.com/ieeia-cursuri](https://github.com/ieeia-cursuri)
 | `etapa-09` | Capitolul 9. Funcții SQL cu un singur rând | [09-functii-un-rand](docs/09-functii-un-rand.md) | [soluții](solutii/09-functii-un-rand.md) |
 | `etapa-10` | Capitolul 10. Funcții de grup și agregarea datelor | [10-grupare](docs/10-grupare.md) | [soluții](solutii/10-grupare.md) |
 | `etapa-11` | Capitolul 11. Subinterogări | [11-subinterogari](docs/11-subinterogari.md) | [soluții](solutii/11-subinterogari.md) |
+| `etapa-12` | Capitolul 12. Funcții analitice | [12-functii-analitice](docs/12-functii-analitice.md) | [soluții](solutii/12-functii-analitice.md) |
 
 ## Ce trebuie instalat
 

@@ -1,33 +1,42 @@
-# Hook MkDocs pentru site-ul cursului (GitHub Pages).
+# Hook MkDocs pentru site-ul cursului (GitHub Pages). Acelasi fisier in toate cursurile IEEIA;
+# repo-ul il ia din repo_url (mkdocs.yml).
 # Lectiile raman scrise pentru GitHub si pentru Word (docs/*.md); aici doar le adaptam pentru site:
 #   - pagina de start = README.md, cu legaturile rescrise;
-#   - solutiile (solutii/*.md) devin pagini ale site-ului, in sectiunea "Soluțiile exercițiilor";
-#   - legaturile spre fisiere din afara lectiilor (sql/, app/ ...) duc la fisierul de pe GitHub;
+#   - solutiile (solutii/**/*.md), daca exista, devin pagini ale site-ului;
+#   - legaturile spre fisiere care nu sunt pe site (sql/, src/, tests/ ...) duc la fisierul de pe GitHub;
 #   - casetele GitHub (> [!NOTE] + **Titlu**) devin casete MkDocs, cu aceleasi nume ca in Word;
 #   - <details><summary>Răspunsuri</summary> devine o caseta pliabila;
-#   - sub titlul fiecarei lectii apar butoanele etapei (cod, Word, diferente, solutii).
+#   - sub titlul fiecarei lectii NN-*.md apar butoanele etapei (cod, Word, diferente, solutii).
+import posixpath
 import re
 from pathlib import Path
 
 from mkdocs.structure.files import File
 from mkdocs.structure.nav import Section
 
-REPO = "https://github.com/ieeia-cursuri/eStudent-DataBase-curs"
 ROOT = Path(__file__).resolve().parent.parent
+SOLUTIONS = "solutii"
 
-# tipul casetei dupa titlul ingrosat de pe primul rand (ca in scripts/word.lua)
+# tipul casetei dupa titlul ingrosat de pe primul rand (partea dinainte de ":")
 TITLE_TYPES = {
     "Obiectivele capitolului": "abstract",
+    "Obiectivele lucrării": "abstract",
     "Ce trebuie să știi dinainte": "info",
+    "Înainte de a începe": "info",
     "Față de Oracle": "oracle",
     "Versiuni mai noi": "info",
     "Rezumat": "success",
+    "Livrabil": "success",
     "Exercițiu": "example",
+    "Experiment": "example",
+    "Temă pe proiectul propriu": "example",
     "Verificați-vă înțelegerea": "question",
+    "Întrebare": "question",
     "Sfat": "tip",
-    "Atenție": "warning",
-    "Observație": "note",
     "Bune practici": "tip",
+    "Atenție": "warning",
+    "Pentru administrator": "warning",
+    "Observație": "note",
 }
 # tipul si titlul implicit dupa sintaxa GitHub
 KIND_DEFAULTS = {
@@ -42,30 +51,47 @@ FENCE = re.compile(r"^\s*(```+|~~~+)")
 ALERT = re.compile(r"^> ?\[!(NOTE|TIP|WARNING|IMPORTANT|CAUTION)\]\s*$")
 BOLD_TITLE = re.compile(r"^\*\*(.+?)\*\*:?\s*$")
 LESSON = re.compile(r"^(\d\d)-.+\.md$")
+LINK = re.compile(r"(\]\()([^)\s]+)(\))")
+
+
+def repo_url(config):
+    return config["repo_url"].rstrip("/")
 
 
 # ---------------------------------------------------------------- fisierele site-ului
 
 def on_files(files, config):
-    files.append(File.generated(config, "index.md", content=home_page()))
-    for path in sorted((ROOT / "solutii").glob("*.md")):
-        files.append(File.generated(config, f"solutii/{path.name}", abs_src_path=str(path)))
+    files.append(File.generated(config, "index.md", content=home_page(config)))
+    solutions = ROOT / SOLUTIONS
+    if solutions.is_dir():
+        for path in sorted(solutions.rglob("*.md")):
+            uri = path.relative_to(ROOT).as_posix()
+            files.append(File.generated(config, uri, abs_src_path=str(path)))
     files.append(File.generated(config, "assets/site.css",
                                 abs_src_path=str(ROOT / "scripts" / "site.css")))
     return files
 
 
-def home_page():
+def home_page(config):
     text = (ROOT / "README.md").read_text(encoding="utf-8")
-    text = re.sub(r"\]\(docs/", "](", text)
     # in meniu apare "Pagina de start"; titlul mare al paginii ramane cel din README
-    return "---\ntitle: Pagina de start\n---\n\n" + rewrite_links(text, here="")
+    return "---\ntitle: Pagina de start\n---\n\n" + rewrite_links(text, "README.md", "index.md", config)
 
 
 def on_nav(nav, config, files):
-    for item in nav.items:
-        if isinstance(item, Section) and item.title.lower().startswith("solutii"):
-            item.title = "Soluțiile exercițiilor"
+    # titlurile sectiunilor din foldere; se pot schimba din mkdocs.yml (extra: titluri_sectiuni)
+    titles = {SOLUTIONS: "Soluțiile exercițiilor"}
+    titles.update((config.get("extra") or {}).get("titluri_sectiuni") or {})
+
+    def rename(items):
+        for item in items:
+            if isinstance(item, Section):
+                for folder, title in titles.items():
+                    if item.title.lower() == folder.lower():
+                        item.title = title
+                rename(item.children)
+
+    rename(nav.items)
     return nav
 
 
@@ -75,37 +101,55 @@ def on_page_markdown(markdown, page, config, files):
     src = page.file.src_uri
     if src == "index.md":
         return markdown
-    if src.startswith("solutii/"):
-        markdown = re.sub(r"\]\(\.\./docs/", "](../", markdown)
-        markdown = rewrite_links(markdown, here="solutii/")
-    else:
-        markdown = re.sub(r"\]\(\.\./solutii/", "](solutii/", markdown)
-        markdown = rewrite_links(markdown, here="docs/")
+    repo_path = src if src.startswith(SOLUTIONS + "/") else "docs/" + src
+    markdown = rewrite_links(markdown, repo_path, src, config)
     markdown = convert_blocks(markdown)
     lesson = LESSON.match(src)
     if lesson:
-        markdown = add_stage_buttons(markdown, lesson.group(1), src)
+        markdown = add_stage_buttons(markdown, lesson.group(1), src, config)
     return markdown
 
 
-def rewrite_links(text, here):
-    """Legaturile relative spre fisiere care nu sunt pagini ale site-ului duc pe GitHub (main)."""
-    def repl(m):
-        target = m.group(1)
-        parts = (here + target).split("/")
-        resolved = []
-        for p in parts:
-            if p == "..":
-                if resolved:
-                    resolved.pop()
-            elif p not in ("", "."):
-                resolved.append(p)
-        path = "/".join(resolved)
-        kind = "tree" if target.endswith("/") else "blob"
-        return f"]({REPO}/{kind}/main/{path}{'/' if kind == 'tree' else ''}"
+def rewrite_links(text, repo_path, site_path, config):
+    """Rescrie legaturile relative: cele spre pagini/fisiere ale site-ului raman relative
+    (recalculate fata de locul paginii pe site), restul duc la fisierul de pe GitHub (main)."""
+    base = posixpath.dirname(repo_path)
+    site_dir = posixpath.dirname(site_path)
 
-    pages = r"(?!https?:|mailto:|#|solutii/[^)/]*\.md|\.\./[^)/]*\.md|[^)/]*\.md|img/)"
-    return re.sub(r"\]\(" + pages + r"([^)#\s]+)", repl, text)
+    def repl(m):
+        target = m.group(2)
+        if re.match(r"^([a-z]+:|#|/)", target):
+            return m.group(0)
+        path, sep, anchor = target.partition("#")
+        resolved = posixpath.normpath(posixpath.join(base, path))
+        if resolved.startswith(".."):
+            return m.group(0)
+        if resolved.startswith("docs/"):
+            site_target = resolved[len("docs/"):]
+        elif resolved.startswith(SOLUTIONS + "/") and resolved.endswith(".md"):
+            site_target = resolved
+        elif resolved == "README.md":
+            site_target = "index.md"
+        else:
+            kind = "tree" if path.endswith("/") or (ROOT / resolved).is_dir() else "blob"
+            url = f"{repo_url(config)}/{kind}/main/{resolved}" + (sep + anchor if sep else "")
+            return m.group(1) + url + m.group(3)
+        rel = posixpath.relpath(site_target, site_dir or ".")
+        return m.group(1) + rel + (sep + anchor if sep else "") + m.group(3)
+
+    # fara blocurile de cod: acolo "](" nu este o legatura
+    out, in_fence = [], None
+    for line in text.split("\n"):
+        fence = FENCE.match(line)
+        if in_fence:
+            if fence and fence.group(1)[0] == in_fence[0] and len(fence.group(1)) >= len(in_fence):
+                in_fence = None
+        elif fence:
+            in_fence = fence.group(1)
+        else:
+            line = LINK.sub(repl, line)
+        out.append(line)
+    return "\n".join(out)
 
 
 def convert_blocks(markdown):
@@ -146,11 +190,20 @@ def convert_blocks(markdown):
                 i += 1
             title = summary.group(1) if summary else "Detalii"
             body = []
-            while i < len(lines) and not lines[i].strip().startswith("</details>"):
+            depth = 1
+            while i < len(lines):
+                s = lines[i].strip()
+                if s.startswith("<details"):
+                    depth += 1
+                elif s.startswith("</details>"):
+                    depth -= 1
+                    if depth == 0:
+                        break
                 body.append(lines[i])
                 i += 1
             i += 1
-            out.extend(collapsible("???", "question", title, body))
+            adm_type = "success" if "solu" in title.lower() else "question"
+            out.extend(collapsible("???", adm_type, title, convert_blocks("\n".join(body)).split("\n")))
             continue
 
         out.append(line)
@@ -170,7 +223,7 @@ def admonition(kind, body):
             body.pop(0)
             name = title.split(":")[0].strip()
             adm_type = TITLE_TYPES.get(name, kind_type)
-    return collapsible("!!!", adm_type, title, body)
+    return collapsible("!!!", adm_type, title, convert_blocks("\n".join(body)).split("\n"))
 
 
 def collapsible(marker, adm_type, title, body):
@@ -185,19 +238,22 @@ def collapsible(marker, adm_type, title, body):
     return result
 
 
-def add_stage_buttons(markdown, nn, src):
+def add_stage_buttons(markdown, nn, src, config):
+    repo = repo_url(config)
     tag = f"etapa-{nn}"
     buttons = [
-        f"[:material-download: Codul etapei (zip)]({REPO}/archive/refs/tags/{tag}.zip){{ .md-button .md-button--primary }}",
-        f"[:material-file-word: Documentul Word]({REPO}/releases/tag/{tag}){{ .md-button }}",
-        f"[:material-github: Fișierele etapei]({REPO}/tree/{tag}){{ .md-button }}",
+        f"[:material-download: Codul etapei (zip)]({repo}/archive/refs/tags/{tag}.zip){{ .md-button .md-button--primary }}",
+        f"[:material-file-word: Documentul Word]({repo}/releases/tag/{tag}){{ .md-button }}",
+        f"[:material-github: Fișierele etapei]({repo}/tree/{tag}){{ .md-button }}",
     ]
     if int(nn) > 0:
         prev = f"etapa-{int(nn) - 1:02d}"
-        buttons.append(f"[:material-compare: Ce s-a schimbat]({REPO}/compare/{prev}...{tag}){{ .md-button }}")
-    if (ROOT / "solutii" / src).exists():
-        buttons.append(f"[:material-check-circle: Soluțiile]({'solutii/' + src}){{ .md-button }}")
-    bar = ['', f'<div class="etapa" markdown>', f"Etapa `{tag}`: " + " ".join(buttons), "</div>", ""]
+        buttons.append(f"[:material-compare: Ce s-a schimbat]({repo}/compare/{prev}...{tag}){{ .md-button }}")
+    solution = next(iter(sorted((ROOT / SOLUTIONS).rglob(src))), None) if (ROOT / SOLUTIONS).is_dir() else None
+    if solution:
+        target = solution.relative_to(ROOT).as_posix()
+        buttons.append(f"[:material-check-circle: Soluțiile]({target}){{ .md-button }}")
+    bar = ["", '<div class="etapa" markdown>', f"Etapa `{tag}`: " + " ".join(buttons), "</div>", ""]
 
     lines = markdown.split("\n")
     for k, line in enumerate(lines):

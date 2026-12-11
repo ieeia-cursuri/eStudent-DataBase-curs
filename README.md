@@ -25,6 +25,7 @@ Toate cursurile: [github.com/ieeia-cursuri](https://github.com/ieeia-cursuri)
 | `etapa-04` | Capitolul 4. Crearea structurii bazei de date | [04-crearea-structurii](docs/04-crearea-structurii.md) | [soluții](solutii/04-crearea-structurii.md) |
 | `etapa-05` | Capitolul 5. Constrângeri de integritate | [05-constrangeri](docs/05-constrangeri.md) | [soluții](solutii/05-constrangeri.md) |
 | `etapa-06` | Capitolul 6. Introducerea datelor | [06-introducerea-datelor](docs/06-introducerea-datelor.md) | [soluții](solutii/06-introducerea-datelor.md) |
+| `etapa-07` | Capitolul 7. Interogarea datelor: comanda SELECT | [07-select](docs/07-select.md) | [soluții](solutii/07-select.md) |
 
 ## Ce trebuie instalat
 

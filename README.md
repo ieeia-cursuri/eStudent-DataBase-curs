@@ -27,6 +27,7 @@ Toate cursurile: [github.com/ieeia-cursuri](https://github.com/ieeia-cursuri)
 | `etapa-06` | Capitolul 6. Introducerea datelor | [06-introducerea-datelor](docs/06-introducerea-datelor.md) | [soluții](solutii/06-introducerea-datelor.md) |
 | `etapa-07` | Capitolul 7. Interogarea datelor: comanda SELECT | [07-select](docs/07-select.md) | [soluții](solutii/07-select.md) |
 | `etapa-08` | Capitolul 8. Interogări pe mai multe tabele | [08-jonctiuni](docs/08-jonctiuni.md) | [soluții](solutii/08-jonctiuni.md) |
+| `etapa-09` | Capitolul 9. Funcții SQL cu un singur rând | [09-functii-un-rand](docs/09-functii-un-rand.md) | [soluții](solutii/09-functii-un-rand.md) |
 
 ## Ce trebuie instalat
 

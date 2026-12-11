@@ -32,6 +32,7 @@ Toate cursurile: [github.com/ieeia-cursuri](https://github.com/ieeia-cursuri)
 | `etapa-11` | Capitolul 11. Subinterogări | [11-subinterogari](docs/11-subinterogari.md) | [soluții](solutii/11-subinterogari.md) |
 | `etapa-12` | Capitolul 12. Funcții analitice | [12-functii-analitice](docs/12-functii-analitice.md) | [soluții](solutii/12-functii-analitice.md) |
 | `etapa-13` | Capitolul 13. Vederi | [13-vederi](docs/13-vederi.md) | [soluții](solutii/13-vederi.md) |
+| `etapa-14` | Capitolul 14. Manipularea datelor | [14-manipularea-datelor](docs/14-manipularea-datelor.md) | [soluții](solutii/14-manipularea-datelor.md) |
 
 ## Ce trebuie instalat
 

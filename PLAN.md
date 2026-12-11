@@ -20,7 +20,7 @@ Etapa `etapa-NN` corespunde Capitolului N. `etapa-00` este Cuvântul înainte + 
 - [x] `etapa-11` – Subinterogări
 - [x] `etapa-12` – Funcții analitice
 - [x] `etapa-13` – Vederi
-- [ ] `etapa-14` – Manipularea datelor
+- [x] `etapa-14` – Manipularea datelor
 - [ ] `etapa-15` – Tranzacții și acces concurent
 - [ ] `etapa-16` – Programarea în baza de date: PL/pgSQL
 - [ ] `etapa-17` – Indecși și performanță
@@ -81,3 +81,5 @@ Diferențele față de model, pe capitole: adaptările la PostgreSQL, greșelile
 **Capitolul 12.** `RATIO_TO_REPORT` nu există: `x * 100.0 / sum(x) OVER (...)`. Tabela `masuratori` (media mobilă) devine un `WITH ... VALUES`. S-au adăugat aliasul `AS t` în 12.2.2 și coloana `row_number` la clasamentul din 12.2. Completări: eroarea `window functions are not allowed in WHERE`, `ROWS` față de `RANGE` la egalități, `LEAD`/`LAG` cu valoare implicită, `NTILE`, `PERCENT_RANK`, `CUME_DIST`, capcana `LAST_VALUE`, clauzele `WINDOW` și `FILTER`.
 
 **Capitolul 13.** `NVL(TO_CHAR(nota), 'absent')` → `coalesce(nota::text, 'absent')`; ORA-01402 → `new row violates check option for view`. Vederile cu joncțiuni nu sunt actualizabile automat (în Oracle, pentru tabelele „key-preserved”): trigger `INSTEAD OF`. `WITH READ ONLY` nu există: `REVOKE INSERT, UPDATE, DELETE, TRUNCATE`. `user_views` → `information_schema.views`, `pg_get_viewdef`. `CREATE OR REPLACE VIEW` poate doar adăuga coloane la sfârșit; vederile nu devin „invalide”. Vederi materializate: `REFRESH MATERIALIZED VIEW [CONCURRENTLY]` (cu index unic), fără `ON COMMIT`. **Corectură:** soluția D.2 nr. 2 (media ponderată) are nevoie de `::numeric`, altfel împărțirea este întreagă (*Chiriac Ionuț*, 2025-2026: 3 în loc de 3.33); la fel soluțiile D.1 15, 18, 19 (etapa 22).
+
+**Capitolul 14.** Un `INSERT` fără listă de coloane și cu mai puține valori nu dă eroare în PostgreSQL (completează coloanele de la final): exemplul de eroare devine „prea multe valori”. `TRUNC(SYSDATE)` → `CURRENT_DATE`. `CREATE TABLE ... AS SELECT` nu preia nicio constrângere (în Oracle păstrează `NOT NULL`): varianta `CREATE TABLE ... (LIKE note INCLUDING ALL)`. `INSERT ALL` → `VALUES` cu mai multe linii și `INSERT ... SELECT` cu `generate_series`. Sintaxa `MERGE` adaptată (`WHEN MATCHED AND ...`, `SET` fără alias); „3 rows merged” → `MERGE 3`. `TRUNCATE` și `DROP` sunt tranzacționale; nu există recycle bin. Completări: `UPDATE ... FROM`, `DELETE ... USING`, `INSERT ... ON CONFLICT` (14.4.1), `RETURNING` cu `old`/`new` (PostgreSQL 18), `merge_action()` (PostgreSQL 17). Valorile identity consumate nu revin la `ROLLBACK`: scripturile resetează secvențele cu `setval`.

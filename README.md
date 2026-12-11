@@ -34,6 +34,7 @@ Toate cursurile: [github.com/ieeia-cursuri](https://github.com/ieeia-cursuri)
 | `etapa-13` | Capitolul 13. Vederi | [13-vederi](docs/13-vederi.md) | [soluții](solutii/13-vederi.md) |
 | `etapa-14` | Capitolul 14. Manipularea datelor | [14-manipularea-datelor](docs/14-manipularea-datelor.md) | [soluții](solutii/14-manipularea-datelor.md) |
 | `etapa-15` | Capitolul 15. Tranzacții și acces concurent | [15-tranzactii](docs/15-tranzactii.md) | [soluții](solutii/15-tranzactii.md) |
+| `etapa-16` | Capitolul 16. Programarea în baza de date: PL/pgSQL | [16-plpgsql](docs/16-plpgsql.md) | [soluții](solutii/16-plpgsql.md) |
 
 ## Ce trebuie instalat
 

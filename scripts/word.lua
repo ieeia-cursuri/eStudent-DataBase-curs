@@ -103,12 +103,15 @@ POLICY SECURITY DEFINER INVOKER COLLATE ONLY USAGE PRIVILEGES ENABLE
 
 local CULOARE = { k = '0033B3', s = 'A31515', n = '098658', c = '3B7A3B', d = '1E1E1E' }
 
+-- marimea fontului din blocul de cod curent (jumatati de punct; 17 = 8,5 pt, ca in model)
+local SZ_COD = 17
+
 local function run(text, tip)
   if text == '' then return '' end
   local rpr = '<w:rFonts w:ascii="Consolas" w:eastAsia="Consolas" w:hAnsi="Consolas" w:cs="Consolas"/>'
   if tip == 'k' then rpr = rpr .. '<w:b/><w:bCs/>' end
   if tip == 'c' then rpr = rpr .. '<w:i/><w:iCs/>' end
-  rpr = rpr .. '<w:color w:val="' .. CULOARE[tip] .. '"/><w:sz w:val="17"/><w:szCs w:val="17"/>'
+  rpr = rpr .. '<w:color w:val="' .. CULOARE[tip] .. '"/><w:sz w:val="' .. SZ_COD .. '"/><w:szCs w:val="' .. SZ_COD .. '"/>'
   return '<w:r><w:rPr>' .. rpr .. '</w:rPr><w:t xml:space="preserve">' .. esc(text) .. '</w:t></w:r>'
 end
 
@@ -161,6 +164,12 @@ local function bloc_cod(text, limbaj)
   local sql = (limbaj == 'sql' or limbaj == 'plsql' or limbaj == 'plpgsql')
   local linii = {}
   for l in (text .. '\n'):gmatch('(.-)\n') do table.insert(linii, l) end
+  -- in celula incap ~95 de caractere Consolas de 8,5 pt; liniile mai lungi s-ar rupe
+  -- (diagramele ASCII ar deveni ilizibile), asa ca micsoram fontul blocului, pana la 6 pt
+  local maxim = 0
+  for _, l in ipairs(linii) do maxim = math.max(maxim, utf8.len(l) or #l) end
+  SZ_COD = 17
+  if maxim > 95 then SZ_COD = math.max(12, math.floor(1620 / maxim)) end
   local par, stare = {}, { comentariu = false }
   for _, l in ipairs(linii) do
     local continut = sql and coloreaza(l, stare) or run(l, 'd')
@@ -168,7 +177,7 @@ local function bloc_cod(text, limbaj)
     table.insert(par, '<w:p><w:pPr><w:keepLines/><w:spacing w:before="0" w:after="0" w:line="250" w:lineRule="auto"/>' ..
       '</w:pPr>' .. continut .. '</w:p>')
   end
-  return raw('<w:p><w:pPr><w:spacing w:before="0" w:after="0"/><w:rPr><w:sz w:val="8"/></w:rPr></w:pPr></w:p>' ..
+  return raw('<w:p><w:pPr><w:keepNext/><w:spacing w:before="0" w:after="0"/><w:rPr><w:sz w:val="8"/></w:rPr></w:pPr></w:p>' ..
     '<w:tbl><w:tblPr><w:tblW w:w="5000" w:type="pct"/><w:tblLayout w:type="fixed"/>' ..
     '<w:tblLook w:val="0000"/></w:tblPr><w:tblGrid><w:gridCol w:w="9241"/></w:tblGrid>' ..
     '<w:tr><w:tc><w:tcPr><w:tcW w:w="5000" w:type="pct"/><w:tcBorders>' ..
@@ -180,7 +189,7 @@ local function bloc_cod(text, limbaj)
     '<w:tcMar><w:top w:w="80" w:type="dxa"/><w:left w:w="160" w:type="dxa"/>' ..
     '<w:bottom w:w="80" w:type="dxa"/><w:right w:w="120" w:type="dxa"/></w:tcMar></w:tcPr>' ..
     table.concat(par) .. '</w:tc></w:tr></w:tbl>' ..
-    '<w:p><w:pPr><w:spacing w:before="0" w:after="60"/></w:pPr></w:p>')
+    '<w:p><w:pPr><w:spacing w:before="0" w:after="140" w:line="120" w:lineRule="auto"/></w:pPr></w:p>')
 end
 
 -- casetele ---------------------------------------------------------------
@@ -239,7 +248,7 @@ local function caseta(tip, continut)
     titlu = titlu .. '<w:r><w:rPr><w:b/><w:bCs/><w:color w:val="1E1E1E"/></w:rPr><w:t xml:space="preserve">  ' ..
       esc(subtitlu) .. '</w:t></w:r>'
   end
-  local inceput = '<w:p><w:pPr><w:spacing w:before="0" w:after="0"/><w:rPr><w:sz w:val="8"/></w:rPr></w:pPr></w:p>' ..
+  local inceput = '<w:p><w:pPr><w:keepNext/><w:spacing w:before="0" w:after="0"/><w:rPr><w:sz w:val="8"/></w:rPr></w:pPr></w:p>' ..
     '<w:tbl><w:tblPr><w:tblW w:w="5000" w:type="pct"/><w:tblLayout w:type="fixed"/><w:tblLook w:val="0000"/></w:tblPr>' ..
     '<w:tblGrid><w:gridCol w:w="9241"/></w:tblGrid><w:tr><w:tc><w:tcPr><w:tcW w:w="5000" w:type="pct"/>' ..
     '<w:tcBorders><w:top w:val="none" w:sz="0" w:space="0" w:color="FFFFFF"/>' ..
@@ -250,12 +259,187 @@ local function caseta(tip, continut)
     '<w:tcMar><w:top w:w="110" w:type="dxa"/><w:left w:w="190" w:type="dxa"/>' ..
     '<w:bottom w:w="110" w:type="dxa"/><w:right w:w="150" w:type="dxa"/></w:tcMar></w:tcPr>' ..
     '<w:p><w:pPr><w:keepNext/><w:spacing w:before="0" w:after="60"/></w:pPr>' .. titlu .. '</w:p>'
-  local blocuri = { raw(inceput) }
-  for _, b in ipairs(continut) do table.insert(blocuri, b) end
+  -- textul casetei are stilul "Box Text" din model (10,5 pt, spatiere mai mica)
+  local blocuri = { raw(inceput), pandoc.Div(continut, { ['custom-style'] = 'Box Text' }) }
   -- o celula trebuie sa se termine cu un paragraf
-  table.insert(blocuri, raw('<w:p><w:pPr><w:spacing w:before="0" w:after="0"/><w:rPr><w:sz w:val="4"/></w:rPr></w:pPr></w:p></w:tc></w:tr></w:tbl>' ..
-    '<w:p><w:pPr><w:spacing w:before="0" w:after="60"/></w:pPr></w:p>'))
+  -- (de inaltime minima, ca spatiul de sub ultimul rand al casetei sa fie ca in model)
+  table.insert(blocuri, raw('<w:p><w:pPr><w:spacing w:before="0" w:after="0" w:line="20" w:lineRule="exact"/><w:rPr><w:sz w:val="2"/></w:rPr></w:pPr></w:p></w:tc></w:tr></w:tbl>' ..
+    '<w:p><w:pPr><w:spacing w:before="0" w:after="180" w:line="120" w:lineRule="auto"/></w:pPr></w:p>'))
   return blocuri
+end
+
+-- tabelele -----------------------------------------------------------------
+-- Toate tabelele se scriu direct in OpenXML, cu formatarea din model:
+--   * tabelele obisnuite: antet 1F3864 cu text alb, 9,5 pt, randuri alternante F5F7FA;
+--   * tabelele de rezultat (dupa "**Rezultat** · N randuri"): antet E3E8F0, 8 pt,
+--     randuri alternante FAFBFC, iar legenda "Rezultat" mica si gri.
+-- Celulele sunt compacte (margini 40/90, fara spatiu intre paragrafe).
+
+local function copie(f, extra)
+  local g = {}
+  for k, v in pairs(f) do g[k] = v end
+  for k, v in pairs(extra) do g[k] = v end
+  return g
+end
+
+-- textul formatat (Str, Code, Strong, Emph...) -> run-uri OpenXML
+local function runuri(inlines, f)
+  local out = {}
+  local function r(text, ff)
+    if text == '' then return end
+    local rpr = ''
+    if ff.code then rpr = rpr .. '<w:rStyle w:val="VerbatimChar"/>' end
+    if ff.b then rpr = rpr .. '<w:b/><w:bCs/>' end
+    if ff.i then rpr = rpr .. '<w:i/><w:iCs/>' end
+    if ff.color and not ff.code then rpr = rpr .. '<w:color w:val="' .. ff.color .. '"/>' end
+    rpr = rpr .. '<w:sz w:val="' .. ff.sz .. '"/><w:szCs w:val="' .. ff.sz .. '"/>'
+    table.insert(out, '<w:r><w:rPr>' .. rpr .. '</w:rPr><w:t xml:space="preserve">' .. esc(text) .. '</w:t></w:r>')
+  end
+  local function parcurge(lista, ff)
+    for _, il in ipairs(lista) do
+      if il.t == 'Str' then r(il.text, ff)
+      elseif il.t == 'Space' or il.t == 'SoftBreak' then r(' ', ff)
+      elseif il.t == 'LineBreak' then table.insert(out, '<w:r><w:br/></w:r>')
+      elseif il.t == 'RawInline' and il.text:match('^<br') then table.insert(out, '<w:r><w:br/></w:r>')
+      elseif il.t == 'Code' then r(il.text, copie(ff, { code = true }))
+      elseif il.t == 'Strong' then parcurge(il.content, copie(ff, { b = true }))
+      elseif il.t == 'Emph' then parcurge(il.content, copie(ff, { i = true }))
+      elseif il.content then parcurge(il.content, ff)
+      else r(pandoc.utils.stringify(il), ff) end
+    end
+  end
+  parcurge(inlines, f)
+  return table.concat(out)
+end
+
+-- continutul unei celule (blocuri) -> o singura lista de inline-uri
+local function inline_celula(celula)
+  local lista = {}
+  for k, b in ipairs(celula.contents) do
+    if k > 1 then table.insert(lista, pandoc.LineBreak()) end
+    if b.t == 'Plain' or b.t == 'Para' then
+      for _, il in ipairs(b.content) do table.insert(lista, il) end
+    else
+      table.insert(lista, pandoc.Str(pandoc.utils.stringify(b)))
+    end
+  end
+  return lista
+end
+
+local LATIME_TEXT = 9241   -- latimea zonei de text, in twips (ca in model)
+
+-- latimile coloanelor, dupa lungimea textului; cel mult latimea paginii
+local function latimi(randuri, nr_col, sz)
+  local dorit = {}
+  for c = 1, nr_col do dorit[c] = 500 end
+  for _, rand in ipairs(randuri) do
+    for c, il in ipairs(rand.celule) do
+      local n = 0
+      for linie in (pandoc.utils.stringify(il) .. '\n'):gmatch('(.-)\n') do
+        n = math.max(n, utf8.len(linie) or #linie)
+      end
+      dorit[c] = math.max(dorit[c], math.floor(n * sz * 5.6) + 220)
+    end
+  end
+  local w, ramase, rest = {}, {}, LATIME_TEXT
+  for c = 1, nr_col do ramase[c] = true end
+  -- coloanele inguste isi pastreaza latimea; restul isi impart spatiul ramas
+  repeat
+    local schimbat, nr = false, 0
+    for c in pairs(ramase) do nr = nr + 1 end
+    if nr == 0 then break end
+    for c in pairs(ramase) do
+      if dorit[c] <= rest / nr then
+        w[c] = dorit[c]; rest = rest - dorit[c]; ramase[c] = nil; schimbat = true
+      end
+    end
+  until not schimbat
+  local suma = 0
+  for c in pairs(ramase) do suma = suma + dorit[c] end
+  for c in pairs(ramase) do w[c] = math.floor(rest * dorit[c] / suma) end
+  return w
+end
+
+local function tabel_xml(tbl, rezultat)
+  local sz = rezultat and 16 or 19
+  local randuri = {}
+  local function adauga(rand, antet)
+    local celule = {}
+    for _, cel in ipairs(rand.cells) do table.insert(celule, inline_celula(cel)) end
+    table.insert(randuri, { celule = celule, antet = antet })
+  end
+  for _, rand in ipairs(tbl.head.rows) do adauga(rand, true) end
+  for _, corp in ipairs(tbl.bodies) do
+    for _, rand in ipairs(corp.head) do adauga(rand, true) end
+    for _, rand in ipairs(corp.body) do adauga(rand, false) end
+  end
+  for _, rand in ipairs(tbl.foot.rows) do adauga(rand, false) end
+
+  local nr_col = #tbl.colspecs
+  local w = latimi(randuri, nr_col, sz)
+  local total, grila = 0, {}
+  for c = 1, nr_col do total = total + w[c]; table.insert(grila, '<w:gridCol w:w="' .. w[c] .. '"/>') end
+
+  local chenar = ''
+  for _, latura in ipairs({ 'top', 'left', 'bottom', 'right' }) do
+    chenar = chenar .. '<w:' .. latura .. ' w:val="single" w:sz="4" w:space="0" w:color="BFC7D5"/>'
+  end
+  local x = { '<w:tbl><w:tblPr><w:tblW w:w="' .. total .. '" w:type="dxa"/><w:tblLayout w:type="fixed"/>' ..
+    '<w:tblCellMar><w:left w:w="10" w:type="dxa"/><w:right w:w="10" w:type="dxa"/></w:tblCellMar>' ..
+    '<w:tblLook w:val="0000"/></w:tblPr><w:tblGrid>' .. table.concat(grila) .. '</w:tblGrid>' }
+  local k = 0
+  for _, rand in ipairs(randuri) do
+    local fundal, ff
+    if rand.antet then
+      fundal = rezultat and 'E3E8F0' or '1F3864'
+      ff = { sz = sz, b = true, color = rezultat and '1F1F1F' or 'FFFFFF' }
+    else
+      k = k + 1
+      fundal = (k % 2 == 0) and (rezultat and 'FAFBFC' or 'F5F7FA') or nil
+      ff = { sz = sz, color = rezultat and '1E1E1E' or nil }
+    end
+    table.insert(x, '<w:tr><w:trPr><w:cantSplit/>' .. (rand.antet and '<w:tblHeader/>' or '') .. '</w:trPr>')
+    for c = 1, nr_col do
+      local alin = tbl.colspecs[c][1]
+      local jc = (alin == 'AlignRight' and '<w:jc w:val="right"/>') or
+                 (alin == 'AlignCenter' and '<w:jc w:val="center"/>') or ''
+      table.insert(x, '<w:tc><w:tcPr><w:tcW w:w="' .. w[c] .. '" w:type="dxa"/><w:tcBorders>' .. chenar .. '</w:tcBorders>' ..
+        (fundal and ('<w:shd w:val="clear" w:color="auto" w:fill="' .. fundal .. '"/>') or '') ..
+        '<w:tcMar><w:top w:w="40" w:type="dxa"/><w:left w:w="90" w:type="dxa"/>' ..
+        '<w:bottom w:w="40" w:type="dxa"/><w:right w:w="90" w:type="dxa"/></w:tcMar><w:vAlign w:val="center"/></w:tcPr>' ..
+        '<w:p><w:pPr><w:spacing w:before="0" w:after="0" w:line="240" w:lineRule="auto"/>' .. jc .. '</w:pPr>' ..
+        runuri(rand.celule[c] or {}, ff) .. '</w:p></w:tc>')
+    end
+    table.insert(x, '</w:tr>')
+  end
+  table.insert(x, '</w:tbl>')
+  -- spatiu dupa tabel (ca dupa blocurile de cod din model)
+  table.insert(x, '<w:p><w:pPr><w:spacing w:before="0" w:after="140" w:line="120" w:lineRule="auto"/></w:pPr></w:p>')
+  return table.concat(x)
+end
+
+-- "**Rezultat** · N randuri" -> legenda mica, gri, lipita de tabelul urmator
+local function este_legenda(b)
+  if not b or (b.t ~= 'Para' and b.t ~= 'Plain') then return false end
+  local c = b.content
+  return #c >= 3 and c[1].t == 'Strong' and pandoc.utils.stringify(c[1]) == 'Rezultat' and
+         pandoc.utils.stringify(c[3]):sub(1, 2) == '·'
+end
+
+local function legenda_xml(b)
+  local rest = {}
+  for k = 2, #b.content do table.insert(rest, b.content[k]) end
+  return '<w:p><w:pPr><w:keepNext/><w:spacing w:before="60" w:after="50"/></w:pPr>' ..
+    runuri({ pandoc.Str('Rezultat') }, { sz = 16, b = true, color = '666666' }) ..
+    runuri(rest, { sz = 16, color = '666666' }) .. '</w:p>'
+end
+
+-- sectiunile standard ale fiecarei lectii: titluri de nivel 2 care nu intra in cuprins
+-- (cuprinsul ar avea altfel 8 intrari identice la fiecare capitol)
+local FARA_CUPRINS = {}
+for _, t in ipairs({ 'Obiectivul etapei', 'Ce trebuie să știi dinainte', 'Greșeli frecvente', 'Rezumat',
+                     'Testează', 'Lucrează singur', 'Verificați-vă înțelegerea', 'Ce s-a schimbat' }) do
+  FARA_CUPRINS[t] = true
 end
 
 -- -------------------------------------------------------------------------
@@ -299,6 +483,32 @@ return {
         end
         return { raw('<w:p><w:r><w:br w:type="page"/></w:r></w:p>'), h }
       end
+      if h.level == 2 and FARA_CUPRINS[pandoc.utils.stringify(h)] then
+        return raw('<w:p><w:pPr><w:pStyle w:val="TitluSectiune"/></w:pPr>' ..
+          '<w:r><w:t xml:space="preserve">' .. esc(pandoc.utils.stringify(h)) .. '</w:t></w:r></w:p>')
+      end
+    end,
+  },
+  {
+    -- dupa casete (ale caror blocuri ajung in lista parinte): legendele si tabelele
+    Blocks = function(lista)
+      local out, i = {}, 1
+      while i <= #lista do
+        local b = lista[i]
+        if este_legenda(b) then
+          table.insert(out, raw(legenda_xml(b)))
+          if lista[i + 1] and lista[i + 1].t == 'Table' then
+            table.insert(out, raw(tabel_xml(lista[i + 1], true)))
+            i = i + 1
+          end
+        elseif b.t == 'Table' then
+          table.insert(out, raw(tabel_xml(b, false)))
+        else
+          table.insert(out, b)
+        end
+        i = i + 1
+      end
+      return out
     end,
   },
   {

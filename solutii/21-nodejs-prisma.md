@@ -260,7 +260,7 @@ cautaGrupa(prisma, '6403')                -> [ { pk_grupa: 5, cod_grupa: '6403' 
 cautaGrupa(prisma, "6403' OR '1'='1")     -> []
 ```
 
-Atenție la o capcană: dacă scrii aceeași interogare cu paranteze, `$queryRaw(\`... ${codGrupa}\`)`, nu mai este un șablon etichetat, ci un șir obișnuit construit de JavaScript, cu aceeași problemă. Din fericire, TypeScript semnalează greșeala, iar Prisma o refuză la rulare cu mesajul `` `$queryRaw` is a tag function, please use it like the following ``, pentru că `$queryRaw` acceptă doar un șablon etichetat sau un fragment `Prisma.sql`. Variantă corectă și cu `$queryRawUnsafe`, dacă textul vine dintr-o variabilă: `$queryRawUnsafe('SELECT ... WHERE cod_grupa = $1', codGrupa)`, cu valoarea dată separat. Cel mai simplu, desigur: `prisma.grupe.findMany({ where: { cod_grupa: codGrupa } })`.
+Atenție la o capcană: dacă scrii aceeași interogare cu paranteze, `` $queryRaw(`... ${codGrupa}`) ``, nu mai este un șablon etichetat, ci un șir obișnuit construit de JavaScript, cu aceeași problemă. Din fericire, TypeScript semnalează greșeala, iar Prisma o refuză la rulare cu mesajul `` `$queryRaw` is a tag function, please use it like the following ``, pentru că `$queryRaw` acceptă doar un șablon etichetat sau un fragment `Prisma.sql`. Variantă corectă și cu `$queryRawUnsafe`, dacă textul vine dintr-o variabilă: `$queryRawUnsafe('SELECT ... WHERE cod_grupa = $1', codGrupa)`, cu valoarea dată separat. Cel mai simplu, desigur: `prisma.grupe.findMany({ where: { cod_grupa: codGrupa } })`.
 
 **Exercițiul 21.9.** Raportul restanțelor din Capitolul 13, cu `$queryRaw` pe vederea `v_situatie_scolara`.
 

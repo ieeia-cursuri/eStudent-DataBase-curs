@@ -8,3 +8,5 @@
 <w:style w:type="paragraph" w:customStyle="1" w:styleId="FirstParagraph"><w:name w:val="First Paragraph"/><w:basedOn w:val="BodyText"/><w:next w:val="BodyText"/><w:qFormat/></w:style>
 <w:style w:type="paragraph" w:customStyle="1" w:styleId="ImageCaption"><w:name w:val="Image Caption"/><w:basedOn w:val="Legend"/><w:qFormat/><w:pPr><w:jc w:val="center"/></w:pPr></w:style>
 <w:style w:type="paragraph" w:customStyle="1" w:styleId="CaptionedFigure"><w:name w:val="Captioned Figure"/><w:basedOn w:val="Normal"/><w:qFormat/><w:pPr><w:keepNext/><w:jc w:val="center"/></w:pPr></w:style>
+<!-- Titlu de nivel 2 pentru sectiunile standard ale lectiilor (Rezumat, Testeaza...): arata ca Titlu 2, dar nu intra in cuprins. -->
+<w:style w:type="paragraph" w:customStyle="1" w:styleId="TitluSectiune"><w:name w:val="Titlu sectiune"/><w:basedOn w:val="Titlu2"/><w:next w:val="BodyText"/><w:qFormat/><w:pPr><w:outlineLvl w:val="9"/></w:pPr></w:style>

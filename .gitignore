@@ -7,3 +7,6 @@ node_modules/
 app/generated/
 app/.env
 *.log
+# site-ul generat local cu mkdocs (pe GitHub il construieste workflow-ul site.yml)
+_site/
+__pycache__/

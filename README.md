@@ -11,6 +11,8 @@ Fiecare capitol are o etapă, adică un tag `etapa-NN`. Un tag conține proiectu
 - **testele** automate ale etapei;
 - **documentul Word** al cursului (`word/eStudent-DataBase-curs.docx`).
 
+📖 **Citește cursul online:** [ieeia-cursuri.github.io/eStudent-DataBase-curs](https://ieeia-cursuri.github.io/eStudent-DataBase-curs/) (lecțiile și soluțiile, cu căutare).
+
 Aplicația web care folosește această bază de date: [eStudent-Aplicatie-curs](https://github.com/ieeia-cursuri/eStudent-Aplicatie-curs).
 Toate cursurile: [github.com/ieeia-cursuri](https://github.com/ieeia-cursuri)
 
@@ -96,6 +98,17 @@ powershell -ExecutionPolicy Bypass -File scripts/genereaza-word.ps1
 ```
 
 Rezultatul este `word/eStudent-DataBase-curs.docx`, cu stilurile modelului din `model/`. Se generează din lecții și nu se editează de mână.
+
+## Site-ul cursului
+
+Lecțiile și soluțiile se pot citi și ca site: **[ieeia-cursuri.github.io/eStudent-DataBase-curs](https://ieeia-cursuri.github.io/eStudent-DataBase-curs/)**. Site-ul are meniu cu capitolele, căutare și, sub titlul fiecărei lecții, butoanele etapei: codul (zip), documentul Word, fișierele de pe GitHub, diferențele față de etapa anterioară și soluțiile. Arată conținutul ultimei etape (`main`); codul unei etape anume îl iei de la tag-ul ei.
+
+Site-ul se reconstruiește automat la fiecare push pe `main` (`.github/workflows/site.yml`), cu [MkDocs](https://www.mkdocs.org/) și tema Material, din aceleași fișiere `docs/*.md` și `solutii/*.md` ca documentul Word. Ca să-l vezi local înainte de publicare (opțional, cere Python 3):
+
+```powershell
+pip install -r scripts/site-requirements.txt
+mkdocs serve        # apoi deschizi http://127.0.0.1:8000/eStudent-DataBase-curs/
+```
 
 ## Probleme frecvente
 

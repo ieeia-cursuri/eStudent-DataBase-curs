@@ -1,0 +1,38 @@
+/* Stilurile suplimentare ale site-ului (GitHub Pages). */
+
+/* butoanele etapei, sub titlul lectiei */
+.etapa {
+  margin: 0 0 1.5rem;
+  padding: 0.6rem 0.8rem;
+  border-radius: 0.3rem;
+  background: var(--md-code-bg-color);
+  font-size: 0.75rem;
+}
+.etapa p { margin: 0; }
+.etapa .md-button {
+  margin: 0.2rem 0.15rem;
+  padding: 0.3em 0.9em;
+  font-size: 0.7rem;
+}
+
+/* caseta "Față de Oracle" (rosul Oracle) */
+:root {
+  --md-admonition-icon--oracle: url('data:image/svg+xml;charset=utf-8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 3C7.58 3 4 4.79 4 7s3.58 4 8 4 8-1.79 8-4-3.58-4-8-4M4 9v3c0 2.21 3.58 4 8 4s8-1.79 8-4V9c0 2.21-3.58 4-8 4s-8-1.79-8-4m0 5v3c0 2.21 3.58 4 8 4s8-1.79 8-4v-3c0 2.21-3.58 4-8 4s-8-1.79-8-4"/></svg>');
+}
+.md-typeset .admonition.oracle,
+.md-typeset details.oracle {
+  border-color: #c74634;
+}
+.md-typeset .oracle > .admonition-title,
+.md-typeset .oracle > summary {
+  background-color: rgba(199, 70, 52, 0.1);
+}
+.md-typeset .oracle > .admonition-title::before,
+.md-typeset .oracle > summary::before {
+  background-color: #c74634;
+  -webkit-mask-image: var(--md-admonition-icon--oracle);
+          mask-image: var(--md-admonition-icon--oracle);
+}
+
+/* diagramele ASCII si rezultatele late: derulare orizontala, fara rupere */
+.md-typeset pre > code { white-space: pre; }

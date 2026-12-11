@@ -19,7 +19,7 @@ Etapa `etapa-NN` corespunde Capitolului N. `etapa-00` este Cuvântul înainte + 
 - [x] `etapa-10` – Funcții de grup și agregarea datelor
 - [x] `etapa-11` – Subinterogări
 - [x] `etapa-12` – Funcții analitice
-- [ ] `etapa-13` – Vederi
+- [x] `etapa-13` – Vederi
 - [ ] `etapa-14` – Manipularea datelor
 - [ ] `etapa-15` – Tranzacții și acces concurent
 - [ ] `etapa-16` – Programarea în baza de date: PL/pgSQL
@@ -79,3 +79,5 @@ Diferențele față de model, pe capitole: adaptările la PostgreSQL, greșelile
 **Capitolul 11.** ORA-01427 → `more than one row returned by a subquery used as an expression`. Capcana `NOT IN` + `NULL` este arătată pe date reale (0 linii cu `NOT IN`, 2 cu `NOT EXISTS`). Aliasul subinterogării din `FROM` este opțional din PostgreSQL 16 (Versiuni mai noi). Secțiune nouă 11.4.1 `WITH RECURSIVE` (+ `generate_series`), cu `CONNECT BY` în Față de Oracle. `ORDER BY` adăugat la interogarea „studenți care au repetat un an” (același rezultat).
 
 **Capitolul 12.** `RATIO_TO_REPORT` nu există: `x * 100.0 / sum(x) OVER (...)`. Tabela `masuratori` (media mobilă) devine un `WITH ... VALUES`. S-au adăugat aliasul `AS t` în 12.2.2 și coloana `row_number` la clasamentul din 12.2. Completări: eroarea `window functions are not allowed in WHERE`, `ROWS` față de `RANGE` la egalități, `LEAD`/`LAG` cu valoare implicită, `NTILE`, `PERCENT_RANK`, `CUME_DIST`, capcana `LAST_VALUE`, clauzele `WINDOW` și `FILTER`.
+
+**Capitolul 13.** `NVL(TO_CHAR(nota), 'absent')` → `coalesce(nota::text, 'absent')`; ORA-01402 → `new row violates check option for view`. Vederile cu joncțiuni nu sunt actualizabile automat (în Oracle, pentru tabelele „key-preserved”): trigger `INSTEAD OF`. `WITH READ ONLY` nu există: `REVOKE INSERT, UPDATE, DELETE, TRUNCATE`. `user_views` → `information_schema.views`, `pg_get_viewdef`. `CREATE OR REPLACE VIEW` poate doar adăuga coloane la sfârșit; vederile nu devin „invalide”. Vederi materializate: `REFRESH MATERIALIZED VIEW [CONCURRENTLY]` (cu index unic), fără `ON COMMIT`. **Corectură:** soluția D.2 nr. 2 (media ponderată) are nevoie de `::numeric`, altfel împărțirea este întreagă (*Chiriac Ionuț*, 2025-2026: 3 în loc de 3.33); la fel soluțiile D.1 15, 18, 19 (etapa 22).

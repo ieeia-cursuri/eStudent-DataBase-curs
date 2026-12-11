@@ -37,6 +37,7 @@ Toate cursurile: [github.com/ieeia-cursuri](https://github.com/ieeia-cursuri)
 | `etapa-16` | Capitolul 16. Programarea în baza de date: PL/pgSQL | [16-plpgsql](docs/16-plpgsql.md) | [soluții](solutii/16-plpgsql.md) |
 | `etapa-17` | Capitolul 17. Indecși și performanță | [17-indecsi-performanta](docs/17-indecsi-performanta.md) | [soluții](solutii/17-indecsi-performanta.md) |
 | `etapa-18` | Capitolul 18. Securitatea bazei de date | [18-securitate](docs/18-securitate.md) | [soluții](solutii/18-securitate.md) |
+| `etapa-19` | Capitolul 19. Date JSON și facilități moderne | [19-json](docs/19-json.md) | [soluții](solutii/19-json.md) |
 
 ## Ce trebuie instalat
 

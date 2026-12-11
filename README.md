@@ -77,7 +77,7 @@ Fără Git: pagina [Releases](https://github.com/ieeia-cursuri/eStudent-DataBase
 Vrei să rezolvi singur capitolul următor și să compari apoi cu soluția?
 
 ```powershell
-git switch -c incercarea-mea etapa-06   # pornești de la etapa 6
+git switch -c lucrul-meu etapa-06       # pornești de la etapa 6
 git diff etapa-07                       # la final, compari cu soluția
 ```
 

@@ -22,6 +22,7 @@ Toate cursurile: [github.com/ieeia-cursuri](https://github.com/ieeia-cursuri)
 | `etapa-01` | Capitolul 1. Introducere în bazele de date | [01-introducere-baze-de-date](docs/01-introducere-baze-de-date.md) | [soluții](solutii/01-introducere-baze-de-date.md) |
 | `etapa-02` | Capitolul 2. Mediul de lucru: PostgreSQL 18, psql și DBeaver | [02-mediul-de-lucru](docs/02-mediul-de-lucru.md) | [soluții](solutii/02-mediul-de-lucru.md) |
 | `etapa-03` | Capitolul 3. Proiectarea bazei de date | [03-proiectarea-bazei](docs/03-proiectarea-bazei.md) | [soluții](solutii/03-proiectarea-bazei.md) |
+| `etapa-04` | Capitolul 4. Crearea structurii bazei de date | [04-crearea-structurii](docs/04-crearea-structurii.md) | [soluții](solutii/04-crearea-structurii.md) |
 
 ## Ce trebuie instalat
 

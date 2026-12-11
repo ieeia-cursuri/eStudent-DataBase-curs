@@ -1,0 +1,125 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model ani_studiu {
+  pk_an_studiu        Int          @id(map: "pk_ani_studiu") @default(autoincrement())
+  cod_an_studiu       String       @unique(map: "uk_ani_studiu_cod") @db.VarChar(2)
+  descriere_an_studiu String?      @db.VarChar(50)
+  discipline          discipline[]
+  grupe               grupe[]
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model ani_universitari {
+  pk_an_universitar        Int              @id(map: "pk_ani_universitari") @default(autoincrement())
+  cod_an_universitar       String           @unique(map: "uk_ani_univ_cod") @db.VarChar(9)
+  descriere_an_universitar String?          @db.VarChar(50)
+  data_inceput             DateTime         @db.Date
+  data_sfarsit             DateTime         @db.Date
+  studenti_grupe           studenti_grupe[]
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+/// This model or at least one of its fields has comments in the database, and requires an additional setup for migrations: Read more: https://pris.ly/d/database-comments
+model discipline {
+  pk_disciplina       Int          @id(map: "pk_discipline") @default(autoincrement())
+  cod_disciplina      String       @db.VarChar(10)
+  denumire_disciplina String       @db.VarChar(100)
+  pk_specializare     Int
+  pk_an_studiu        Int
+  semestru            Int          @db.SmallInt
+  credite             Int          @default(0) @db.SmallInt
+  tip_disciplina      String       @default("OB") @db.Char(2)
+  ani_studiu          ani_studiu   @relation(fields: [pk_an_studiu], references: [pk_an_studiu], onDelete: NoAction, onUpdate: NoAction, map: "fk_discipline_an_stud")
+  specializari        specializari @relation(fields: [pk_specializare], references: [pk_specializare], onDelete: NoAction, onUpdate: NoAction, map: "fk_discipline_spec")
+  note                note[]
+
+  @@unique([cod_disciplina, pk_specializare], map: "uk_discipline_cod_spec")
+  @@index([pk_an_studiu], map: "ix_discipline_an")
+  @@index([pk_specializare], map: "ix_discipline_spec")
+}
+
+model domenii {
+  pk_domeniu        Int            @id(map: "pk_domenii") @default(autoincrement())
+  cod_domeniu       String         @unique(map: "uk_domenii_cod") @db.VarChar(10)
+  descriere_domeniu String?        @db.VarChar(100)
+  specializari      specializari[]
+}
+
+model grupe {
+  pk_grupa        Int              @id(map: "pk_grupe") @default(autoincrement())
+  cod_grupa       String           @db.VarChar(10)
+  descriere_grupa String?          @db.VarChar(50)
+  pk_specializare Int
+  pk_an_studiu    Int
+  ani_studiu      ani_studiu       @relation(fields: [pk_an_studiu], references: [pk_an_studiu], onDelete: NoAction, onUpdate: NoAction, map: "fk_grupe_an_stud")
+  specializari    specializari     @relation(fields: [pk_specializare], references: [pk_specializare], onDelete: NoAction, onUpdate: NoAction, map: "fk_grupe_spec")
+  studenti_grupe  studenti_grupe[]
+
+  @@index([pk_an_studiu], map: "ix_grupe_an_stud")
+  @@index([pk_specializare], map: "ix_grupe_spec")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+/// This model or at least one of its fields has comments in the database, and requires an additional setup for migrations: Read more: https://pris.ly/d/database-comments
+model note {
+  pk_nota          Int            @id(map: "pk_note") @default(autoincrement())
+  pk_student_grupa Int
+  pk_disciplina    Int
+  nota             Int            @db.SmallInt
+  data_examen      DateTime       @default(dbgenerated("CURRENT_DATE")) @db.Date
+  discipline       discipline     @relation(fields: [pk_disciplina], references: [pk_disciplina], onDelete: NoAction, onUpdate: NoAction, map: "fk_note_disciplina")
+  studenti_grupe   studenti_grupe @relation(fields: [pk_student_grupa], references: [pk_student_grupa], onDelete: NoAction, onUpdate: NoAction, map: "fk_note_stud_grupa")
+
+  @@unique([pk_student_grupa, pk_disciplina], map: "uk_note_stud_disc")
+  @@index([pk_disciplina], map: "ix_note_disciplina")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+/// This model or at least one of its fields has comments in the database, and requires an additional setup for migrations: Read more: https://pris.ly/d/database-comments
+model specializari {
+  pk_specializare        Int          @id(map: "pk_specializari") @default(autoincrement())
+  cod_specializare       String       @db.VarChar(10)
+  descriere_specializare String?      @db.VarChar(100)
+  pk_domeniu             Int
+  activ                  String       @default("D") @db.Char(1)
+  discipline             discipline[]
+  grupe                  grupe[]
+  domenii                domenii      @relation(fields: [pk_domeniu], references: [pk_domeniu], onDelete: NoAction, onUpdate: NoAction, map: "fk_specializari_dom")
+
+  @@index([pk_domeniu], map: "ix_specializari_dom")
+}
+
+model studenti {
+  pk_student      Int              @id(map: "pk_studenti") @default(autoincrement())
+  nume_student    String           @db.VarChar(50)
+  prenume_student String           @db.VarChar(50)
+  nr_matricol     Int?             @unique(map: "uk_studenti_matricol")
+  data_nasterii   DateTime?        @db.Date
+  email           String?          @unique(map: "uk_studenti_email") @db.VarChar(100)
+  studenti_grupe  studenti_grupe[]
+
+  @@index([nume_student, prenume_student], map: "ix_studenti_nume")
+}
+
+/// This model or at least one of its fields has comments in the database, and requires an additional setup for migrations: Read more: https://pris.ly/d/database-comments
+model studenti_grupe {
+  pk_student_grupa  Int              @id(map: "pk_studenti_grupe") @default(autoincrement())
+  pk_student        Int
+  pk_grupa          Int
+  pk_an_universitar Int
+  note              note[]
+  ani_universitari  ani_universitari @relation(fields: [pk_an_universitar], references: [pk_an_universitar], onDelete: NoAction, onUpdate: NoAction, map: "fk_stud_grupe_an")
+  grupe             grupe            @relation(fields: [pk_grupa], references: [pk_grupa], onDelete: NoAction, onUpdate: NoAction, map: "fk_stud_grupe_grupa")
+  studenti          studenti         @relation(fields: [pk_student], references: [pk_student], onDelete: NoAction, onUpdate: NoAction, map: "fk_stud_grupe_stud")
+
+  @@unique([pk_student, pk_an_universitar], map: "uk_stud_grupe_an")
+  @@index([pk_an_universitar], map: "ix_stud_grupe_an")
+  @@index([pk_grupa], map: "ix_stud_grupe_grupa")
+}

@@ -39,6 +39,7 @@ Toate cursurile: [github.com/ieeia-cursuri](https://github.com/ieeia-cursuri)
 | `etapa-18` | Capitolul 18. Securitatea bazei de date | [18-securitate](docs/18-securitate.md) | [soluții](solutii/18-securitate.md) |
 | `etapa-19` | Capitolul 19. Date JSON și facilități moderne | [19-json](docs/19-json.md) | [soluții](solutii/19-json.md) |
 | `etapa-20` | Capitolul 20. Salvarea, restaurarea și transferul datelor | [20-salvare-restaurare](docs/20-salvare-restaurare.md) | [soluții](solutii/20-salvare-restaurare.md) |
+| `etapa-21` | Capitolul 21. Accesul la baza de date din Node.js: TypeScript și Prisma | [21-nodejs-prisma](docs/21-nodejs-prisma.md) | [soluții](solutii/21-nodejs-prisma.md) |
 
 ## Ce trebuie instalat
 
@@ -48,6 +49,7 @@ Toate cursurile: [github.com/ieeia-cursuri](https://github.com/ieeia-cursuri)
 | [Git](https://git-scm.com/downloads) | descărcarea etapelor | recomandat |
 | [Visual Studio Code](https://code.visualstudio.com/) | lecțiile și scripturile | recomandat |
 | [DBeaver Community](https://dbeaver.io/download/) | unealta grafică (client universal pentru baze de date) | Capitolul 2 |
+| [Node.js 24 LTS](https://nodejs.org/) | aplicația TypeScript + Prisma și testele ei | Capitolul 21 |
 | [pandoc](https://pandoc.org/installing.html) | doar pentru a regenera documentul Word | opțional |
 
 ## Pornirea serverului

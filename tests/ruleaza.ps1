@@ -83,7 +83,36 @@ foreach ($f in @(Get-ChildItem tests -Filter "*.sql" | Where-Object { $_.Name -m
     Ruleaza-Sql ("tests/" + $f.Name)
 }
 
+# aplicatia Node.js (capitolul 21): testele ei ruleaza pe baza din containerul de test
+$testeApp = 0
+if (Test-Path "app/package.json") {
+    Write-Host "Aplicatia Node.js (app/):"
+    $node = Get-Command node -ErrorAction SilentlyContinue
+    if (-not $node) { Esec "Node.js nu este instalat: instaleaza Node.js 24 LTS (https://nodejs.org) si ruleaza din nou testele." }
+    $versiune = (node --version) -replace "^v", ""
+    if ([int]($versiune.Split(".")[0]) -lt 22) { Esec "Node.js $versiune este prea vechi: instaleaza Node.js 24 LTS (https://nodejs.org)." }
+    Push-Location app
+    if (-not (Test-Path "node_modules")) {
+        Write-Host "  npm ci (prima rulare: se descarca dependentele)..."
+        $iesire = (cmd /c "npm ci 2>&1") -join "`n"
+        if ($LASTEXITCODE -ne 0) { Pop-Location; Esec "npm ci in app/" $iesire }
+    }
+    $iesire = (cmd /c "npx prisma generate 2>&1") -join "`n"
+    if ($LASTEXITCODE -ne 0) { Pop-Location; Esec "npx prisma generate in app/" $iesire }
+    $urlVechi = $env:DATABASE_URL
+    $env:DATABASE_URL = "postgresql://stud:stud@127.0.0.1:5445/estudent"
+    $iesire = (cmd /c "npm test 2>&1") -join "`n"
+    $codIesire = $LASTEXITCODE
+    $env:DATABASE_URL = $urlVechi
+    Pop-Location
+    if ($codIesire -ne 0) { Esec "testele aplicatiei Node.js (cd app; npm test)" $iesire }
+    $potriviri = [regex]::Matches($iesire, "(?m)^\S+ pass (\d+)\s*$")
+    if ($potriviri.Count -gt 0) { $testeApp = [int]$potriviri[$potriviri.Count - 1].Groups[1].Value }
+    Write-Host ("  {0,-55} {1}" -f "app/test (npm test)", "$testeApp teste")
+}
+
 Write-Host ""
-Write-Host "TOATE TESTELE AU TRECUT: $($script:fisiere) fisiere rulate, $($script:verificari) verificari." -ForegroundColor Green
+$textApp = if ($testeApp -gt 0) { ", $testeApp teste ale aplicatiei Node.js" } else { "" }
+Write-Host "TOATE TESTELE AU TRECUT: $($script:fisiere) fisiere rulate, $($script:verificari) verificari$textApp." -ForegroundColor Green
 Opreste-Serverul
 exit 0

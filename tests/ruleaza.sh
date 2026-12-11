@@ -75,7 +75,28 @@ fi
 echo "Testele:"
 for f in $(ls tests/[0-9][0-9]_*.sql 2>/dev/null | sort); do ruleaza_sql "$f"; done
 
+# aplicatia Node.js (capitolul 21): testele ei ruleaza pe baza din containerul de test
+teste_app=0
+if [ -f app/package.json ]; then
+    echo "Aplicatia Node.js (app/):"
+    command -v node >/dev/null 2>&1 || esec "Node.js nu este instalat: instaleaza Node.js 24 LTS (https://nodejs.org) si ruleaza din nou testele."
+    versiune=$(node --version | sed 's/^v//')
+    [ "${versiune%%.*}" -ge 22 ] || esec "Node.js $versiune este prea vechi: instaleaza Node.js 24 LTS (https://nodejs.org)."
+    if [ ! -d app/node_modules ]; then
+        echo "  npm ci (prima rulare: se descarca dependentele)..."
+        iesire=$(cd app && npm ci 2>&1) || esec "npm ci in app/" "$iesire"
+    fi
+    iesire=$(cd app && npx prisma generate 2>&1) || esec "npx prisma generate in app/" "$iesire"
+    iesire=$(cd app && DATABASE_URL=postgresql://stud:stud@127.0.0.1:5445/estudent npm test 2>&1) \
+        || esec "testele aplicatiei Node.js (cd app; npm test)" "$iesire"
+    teste_app=$(printf '%s\n' "$iesire" | grep -E '^[^ ]+ pass [0-9]+[[:space:]]*$' | tail -n 1 | grep -oE '[0-9]+[[:space:]]*$' | tr -d '[:space:]')
+    teste_app=${teste_app:-0}
+    printf '  %-55s %s\n' "app/test (npm test)" "$teste_app teste"
+fi
+
 echo ""
-echo "TOATE TESTELE AU TRECUT: $fisiere fisiere rulate, $verificari verificari."
+text_app=""
+[ "$teste_app" -gt 0 ] && text_app=", $teste_app teste ale aplicatiei Node.js"
+echo "TOATE TESTELE AU TRECUT: $fisiere fisiere rulate, $verificari verificari$text_app."
 opreste
 exit 0
